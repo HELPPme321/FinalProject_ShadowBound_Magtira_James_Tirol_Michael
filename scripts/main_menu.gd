@@ -259,12 +259,15 @@ func _on_how_to_pressed() -> void:
 	_play_sfx(click_sound)
 	_animate_click(how_to_button)
 	_show_panel(how_to_panel)
+	close_how_to_button.grab_focus()
 
 
 func _on_settings_pressed() -> void:
 	_play_sfx(click_sound)
 	_animate_click(settings_button)
 	_show_panel(settings_panel)
+	master_slider.focus_mode = Control.FOCUS_ALL
+	master_slider.grab_focus()
 
 
 func _on_quit_pressed() -> void:
@@ -282,12 +285,14 @@ func _on_quit_pressed() -> void:
 func _on_close_how_to_pressed() -> void:
 	_play_sfx(click_sound)
 	_hide_panel(how_to_panel)
+	how_to_button.grab_focus()
 
 
 func _on_back_pressed() -> void:
 	_play_sfx(click_sound)
 	_save_settings()
 	_hide_panel(settings_panel)
+	settings_button.grab_focus()
 
 
 func _show_panel(panel: Control) -> void:

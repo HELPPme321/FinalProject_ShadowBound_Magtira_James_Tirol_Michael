@@ -46,6 +46,10 @@ func _ready() -> void:
 	sfx_player.bus = "SFX"
 	_load_settings()
 	_apply_settings()
+	master_slider.focus_mode = Control.FOCUS_ALL
+	music_slider.focus_mode = Control.FOCUS_ALL
+	sfx_slider.focus_mode = Control.FOCUS_ALL
+	fullscreen_toggle.focus_mode = Control.FOCUS_ALL
 	_connect_controls()
 	_prepare_buttons()
 	_apply_panel_style(pause_panel)
@@ -265,7 +269,7 @@ func _tween_button(button: Control, target_scale: Vector2, duration: float) -> v
 func _on_any_button_pressed(button: Button) -> void:
 	# Individual button handlers play the click sound; this handler only animates.
 	_tween_button(button, Vector2(0.97, 0.97), 0.06)
-	await get_tree().create_timer(0.06).timeout
+	await get_tree().create_timer(0.06, true).timeout
 	if is_instance_valid(button):
 		_tween_button(button, Vector2.ONE, 0.12)
 
