@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cdn8nu4j0j1ft"]
+
+[ext_resource type="Script" uid="uid://xhhtghsjaluv" path="res://scenes/interactables/switch.gd" id="1_ioha1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wp5od"]
+size = Vector2(32, 32)
+
+[node name="Switch" type="Area2D" unique_id=1492597834 groups=["shadow"]]
+collision_mask = 6
+script = ExtResource("1_ioha1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=435601562]
+light_mask = 6
+visibility_layer = 0
+shape = SubResource("RectangleShape2D_wp5od")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1696773652]
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+color = Color(0.9490196, 0.78039217, 0.26666668, 1)

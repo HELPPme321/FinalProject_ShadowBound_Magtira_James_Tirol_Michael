@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://pvy2pijpjff4"]
+
+[ext_resource type="PackedScene" uid="uid://bqxxenr316p83" path="res://wall.tscn" id="1_hbghi"]
+[ext_resource type="Script" uid="uid://cvwt0c7l7p0nu" path="res://level_1.gd" id="1_ihfcg"]
+[ext_resource type="PackedScene" uid="uid://b6ajjnj5jgudv" path="res://player.tscn" id="2_hn12h"]
+[ext_resource type="PackedScene" uid="uid://cdn8nu4j0j1ft" path="res://scenes/interactables/switch.tscn" id="3_5hph3"]
+[ext_resource type="PackedScene" uid="uid://d0lf81jvevava" path="res://scenes/interactables/door.tscn" id="4_j7kpp"]
+[ext_resource type="PackedScene" uid="uid://bog5ox4bqeewk" path="res://shadow.tscn" id="4_rka8t"]
+
+[node name="Level 1" type="Node2D" unique_id=1240549064]
+script = ExtResource("1_ihfcg")
+
+[node name="Floor" type="ColorRect" parent="." unique_id=868337842]
+offset_left = -640.0
+offset_top = -360.0
+offset_right = 640.0
+offset_bottom = 360.0
+
+[node name="Walls" type="Node2D" parent="." unique_id=2086395931]
+
+[node name="WallTop" parent="Walls" unique_id=1358551688 instance=ExtResource("1_hbghi")]
+position = Vector2(0, -380)
+
+[node name="WallButtom" parent="Walls" unique_id=1106257255 instance=ExtResource("1_hbghi")]
+position = Vector2(0, 380)
+
+[node name="WallLeft" parent="Walls" unique_id=40239002 instance=ExtResource("1_hbghi")]
+position = Vector2(-660, 0)
+
+[node name="WallRight" parent="Walls" unique_id=867174354 instance=ExtResource("1_hbghi")]
+position = Vector2(660, 0)
+
+[node name="Obstacle" parent="Walls" unique_id=2048062406 instance=ExtResource("1_hbghi")]
+position = Vector2(150, 0)
+
+[node name="DividerTop" parent="Walls" unique_id=1348740211 instance=ExtResource("1_hbghi")]
+position = Vector2(300, -212)
+size = Vector2(40, 296)
+
+[node name="Switch" parent="." unique_id=1492597834 instance=ExtResource("3_5hph3")]
+position = Vector2(-100, 250)
+
+[node name="Door" parent="." unique_id=245838569 node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
+position = Vector2(300, 0)
+size = Vector2(40, 128)
+switch_node = NodePath("../Switch")
+
+[node name="Player" parent="." unique_id=410804755 instance=ExtResource("2_hn12h")]
+position = Vector2(-400, 0)
+
+[node name="shadow" parent="." unique_id=955232049 instance=ExtResource("4_rka8t")]
+position = Vector2(-400, 80)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1442650813]
+zoom = Vector2(1.5, 1.5)

@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://d0lf81jvevava"]
+
+[ext_resource type="Script" uid="uid://b8367gbe34j82" path="res://scenes/interactables/door.gd" id="1_qq3h0"]
+
+[node name="Door" type="StaticBody2D" unique_id=245838569]
+script = ExtResource("1_qq3h0")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1288026207]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=242453257]
+offset_right = 40.0
+offset_bottom = 40.0
+color = Color(0.6039216, 0.48235294, 0.30980393, 1)

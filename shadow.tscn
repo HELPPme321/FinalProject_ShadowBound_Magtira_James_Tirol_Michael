@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bog5ox4bqeewk"]
+
+[ext_resource type="Script" uid="uid://b0qnwca2qjij3" path="res://shadow.gd" id="1_6pqxc"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_wp5od"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_k56px"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vkdpk"]
+size = Vector2(28, 28)
+
+[node name="Shadow" type="CharacterBody2D" unique_id=955232049 groups=["shadow"]]
+collision_layer = 4
+collision_mask = 4
+motion_mode = 1
+script = ExtResource("1_6pqxc")
+
+[node name="Glow" type="Sprite2D" parent="." unique_id=1797013901]
+modulate = Color(0.48235294, 0.36078432, 1, 0)
+texture = SubResource("PlaceholderTexture2D_wp5od")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1471931525]
+modulate = Color(0.019607844, 0.015686275, 0.039215688, 1)
+texture = SubResource("PlaceholderTexture2D_k56px")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=389610483]
+shape = SubResource("RectangleShape2D_vkdpk")

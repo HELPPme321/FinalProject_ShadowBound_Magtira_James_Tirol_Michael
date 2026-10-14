@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bqxxenr316p83"]
+
+[ext_resource type="Script" uid="uid://sy4dpo77i74t" path="res://wall.gd" id="1_xxgf6"]
+
+[node name="Wall" type="StaticBody2D" unique_id=1358551688]
+script = ExtResource("1_xxgf6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=23638420]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1846536872]
+offset_right = 40.0
+offset_bottom = 40.0
+color = Color(0.2901961, 0.30980393, 0.36078432, 1)
