@@ -445,6 +445,9 @@ func _play_sfx(stream: AudioStream) -> void:
 
 
 func _on_volume_changed(_value: float) -> void:
+	_settings["master"] = master_slider.value
+	_settings["music"] = music_slider.value
+	_settings["sfx"] = sfx_slider.value
 	_apply_settings()
 	_save_settings()
 
