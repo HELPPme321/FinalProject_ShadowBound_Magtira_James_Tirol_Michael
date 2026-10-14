@@ -263,7 +263,7 @@ func _tween_button(button: Control, target_scale: Vector2, duration: float) -> v
 
 
 func _on_any_button_pressed(button: Button) -> void:
-	_play_sfx(click_sound)
+	# Individual button handlers play the click sound; this handler only animates.
 	_tween_button(button, Vector2(0.97, 0.97), 0.06)
 	await get_tree().create_timer(0.06).timeout
 	if is_instance_valid(button):
@@ -271,9 +271,9 @@ func _on_any_button_pressed(button: Button) -> void:
 
 
 func _disable_all_buttons() -> void:
-	for control in _button_arrows.keys():
-		if is_instance_valid(control):
-			control.disabled = true
+	for item in _button_arrows.keys():
+		if is_instance_valid(item) and item is Button:
+			(item as Button).disabled = true
 
 
 func _play_sfx(stream: AudioStream) -> void:

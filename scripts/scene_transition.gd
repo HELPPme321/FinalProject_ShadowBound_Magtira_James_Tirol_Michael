@@ -43,6 +43,7 @@ func transition_to_scene(
 	var old_background_scale := Vector2.ONE
 	var old_background_pivot := Vector2.ZERO
 	var old_ui_alpha := 1.0
+	var has_opening_track := false
 	var opening := create_tween().set_parallel(true)
 
 	if is_instance_valid(background_to_zoom):
@@ -55,12 +56,18 @@ func transition_to_scene(
 			old_background_scale * zoom_amount,
 			0.92
 		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		has_opening_track = true
 
 	if is_instance_valid(menu_ui_to_fade):
 		old_ui_alpha = menu_ui_to_fade.modulate.a
 		opening.tween_property(menu_ui_to_fade, "modulate:a", 0.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		has_opening_track = true
 
-	await opening.finished
+	if has_opening_track:
+		await opening.finished
+	else:
+		# Main-menu transitions initiated from the pause screen have no image/UI to zoom.
+		await get_tree().create_timer(0.22).timeout
 
 	var darken := create_tween()
 	darken.tween_property(_overlay, "color:a", 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)

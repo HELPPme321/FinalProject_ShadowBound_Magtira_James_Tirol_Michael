@@ -25,7 +25,7 @@ func _input(event: InputEvent) -> void:
 
 	get_viewport().set_input_as_handled()
 	if is_instance_valid(_pause_menu):
-		_pause_menu.handle_escape()
+		_pause_menu.call("handle_escape")
 	else:
 		_open_pause_menu()
 
@@ -47,7 +47,7 @@ func _open_pause_menu() -> void:
 	_pause_menu = packed.instantiate()
 	get_tree().root.add_child(_pause_menu)
 	get_tree().paused = true
-	_pause_menu.open_menu()
+	_pause_menu.call("open_menu")
 
 
 func close_pause_menu() -> void:
