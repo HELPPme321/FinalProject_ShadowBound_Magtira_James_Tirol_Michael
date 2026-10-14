@@ -1,0 +1,294 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_main_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main_menu")
+
+[node name="MainUI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ShadowSprite" type="TextureRect" parent="MainUI"]
+visible = false
+layout_mode = 0
+offset_left = 205.0
+offset_top = 505.0
+offset_right = 615.0
+offset_bottom = 590.0
+mouse_filter = 2
+
+[node name="PlayerSprite" type="TextureRect" parent="MainUI"]
+visible = false
+layout_mode = 0
+offset_left = 160.0
+offset_top = 365.0
+offset_right = 316.0
+offset_bottom = 590.0
+mouse_filter = 2
+
+[node name="TitleGlow" type="Label" parent="MainUI"]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.52
+anchor_top = 0.16
+anchor_right = 0.97
+anchor_bottom = 0.29
+text = "SHADOWMAN"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="MainUI"]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.52
+anchor_top = 0.16
+anchor_right = 0.97
+anchor_bottom = 0.29
+text = "SHADOWMAN"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="Tagline" type="Label" parent="MainUI"]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.55
+anchor_top = 0.30
+anchor_right = 0.94
+anchor_bottom = 0.35
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="TitleDivider" type="ColorRect" parent="MainUI"]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.65
+anchor_top = 0.385
+anchor_right = 0.85
+anchor_bottom = 0.389
+color = Color(0.26, 0.62, 0.81, 0.65)
+mouse_filter = 2
+
+[node name="MenuButtons" type="VBoxContainer" parent="MainUI"]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.635
+anchor_top = 0.445
+anchor_right = 0.89
+anchor_bottom = 0.83
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="PlayButton" type="Button" parent="MainUI/MenuButtons"]
+layout_mode = 2
+text = "PLAY"
+
+[node name="HowToButton" type="Button" parent="MainUI/MenuButtons"]
+layout_mode = 2
+text = "HOW TO PLAY"
+
+[node name="SettingsButton" type="Button" parent="MainUI/MenuButtons"]
+layout_mode = 2
+text = "SETTINGS"
+
+[node name="QuitButton" type="Button" parent="MainUI/MenuButtons"]
+layout_mode = 2
+text = "QUIT"
+
+[node name="VersionLabel" type="Label" parent="MainUI"]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.80
+anchor_top = 0.94
+anchor_right = 0.97
+anchor_bottom = 0.98
+text = "A SHADOWMAN PROTOTYPE"
+horizontal_alignment = 2
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="Panels" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HowToPanel" type="PanelContainer" parent="Panels"]
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -355.0
+offset_top = -275.0
+offset_right = 355.0
+offset_bottom = 275.0
+
+[node name="HowToMargin" type="MarginContainer" parent="Panels/HowToPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="HowToContent" type="VBoxContainer" parent="Panels/HowToPanel/HowToMargin"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="PanelTitle" type="Label" parent="Panels/HowToPanel/HowToMargin/HowToContent"]
+layout_mode = 2
+text = "HOW TO PLAY"
+
+[node name="PanelSubtitle" type="Label" parent="Panels/HowToPanel/HowToMargin/HowToContent"]
+layout_mode = 2
+text = "LEARN TO MOVE BETWEEN TWO FORMS"
+
+[node name="HowToSeparator" type="HSeparator" parent="Panels/HowToPanel/HowToMargin/HowToContent"]
+layout_mode = 2
+
+[node name="HowToBody" type="RichTextLabel" parent="Panels/HowToPanel/HowToMargin/HowToContent"]
+layout_mode = 2
+size_flags_vertical = 3
+fit_content = true
+scroll_active = false
+mouse_filter = 2
+
+[node name="CloseButton" type="Button" parent="Panels/HowToPanel/HowToMargin/HowToContent"]
+layout_mode = 2
+text = "CLOSE"
+
+[node name="SettingsPanel" type="PanelContainer" parent="Panels"]
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -230.0
+offset_right = 320.0
+offset_bottom = 230.0
+
+[node name="SettingsMargin" type="MarginContainer" parent="Panels/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="SettingsContent" type="VBoxContainer" parent="Panels/SettingsPanel/SettingsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="PanelTitle" type="Label" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+text = "SETTINGS"
+
+[node name="SettingsSubtitle" type="Label" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+text = "TUNE YOUR EXPERIENCE"
+
+[node name="SettingsSeparator" type="HSeparator" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+
+[node name="MasterRow" type="HBoxContainer" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MasterLabel" type="Label" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent/MasterRow"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+text = "MASTER VOLUME"
+vertical_alignment = 1
+
+[node name="MasterSlider" type="HSlider" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MusicRow" type="HBoxContainer" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MusicLabel" type="Label" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent/MusicRow"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+text = "MUSIC"
+vertical_alignment = 1
+
+[node name="MusicSlider" type="HSlider" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.75
+
+[node name="SFXRow" type="HBoxContainer" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SFXLabel" type="Label" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent/SFXRow"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+text = "SOUND FX"
+vertical_alignment = 1
+
+[node name="SFXSlider" type="HSlider" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent/SFXRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.85
+
+[node name="FullscreenToggle" type="CheckButton" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+text = "FULLSCREEN"
+
+[node name="SettingsSpacer" type="Control" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackButton" type="Button" parent="Panels/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+text = "BACK"
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="SFXPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="FadeOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.02, 0.06, 1)
+mouse_filter = 0
+z_index = 100
