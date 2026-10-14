@@ -38,6 +38,7 @@ var _parallax := Vector2.ZERO
 var _background_base_position := Vector2.ZERO
 var _transitioning := false
 var _button_tweens: Dictionary = {}
+var _button_arrows: Dictionary = {}
 var _settings := {
 	"master": 1.0,
 	"music": 0.75,
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_load_settings()
 	_apply_settings()
 	_connect_controls()
+	play_button.grab_focus()
 
 	if menu_music != null:
 		music_player.stream = menu_music
@@ -173,8 +175,29 @@ func _style_button(button: Button) -> void:
 	button.add_theme_stylebox_override("focus", hover)
 	button.pivot_offset = button.size * 0.5
 	button.resized.connect(func() -> void: button.pivot_offset = button.size * 0.5)
+	# A small arrow appears and slides in on hover or keyboard focus.
+	var arrow := Label.new()
+	arrow.name = "HoverArrow"
+	arrow.text = "›"
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrow.anchor_left = 0.0
+	arrow.anchor_right = 0.0
+	arrow.anchor_top = 0.5
+	arrow.anchor_bottom = 0.5
+	arrow.offset_left = 8.0
+	arrow.offset_right = 34.0
+	arrow.offset_top = -13.0
+	arrow.offset_bottom = 13.0
+	arrow.add_theme_font_size_override("font_size", 24)
+	arrow.add_theme_color_override("font_color", Color("#8be9ff"))
+	arrow.modulate.a = 0.0
+	button.add_child(arrow)
+	_button_arrows[button] = arrow
+
 	button.mouse_entered.connect(_on_button_hover.bind(button))
+	button.focus_entered.connect(_on_button_hover.bind(button))
 	button.mouse_exited.connect(_on_button_exit.bind(button))
+	button.focus_exited.connect(_on_button_exit.bind(button))
 
 
 func _style_panel(panel: PanelContainer) -> void:
@@ -215,35 +238,36 @@ func _connect_controls() -> void:
 
 
 func _on_play_pressed() -> void:
-	if _transitioning:
+	if _transitioning or SceneTransition.is_transitioning:
 		return
-	_play_sfx(click_sound)
-	_animate_click(play_button)
+
 	_transitioning = true
-	fade_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	var tween := create_tween()
-	tween.tween_property(fade_overlay, "color:a", 1.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	await tween.finished
+	# Prevent repeated clicks while the cinematic transition is running.
+	for child in menu_buttons.get_children():
+		if child is Button:
+			child.disabled = true
 
-	var result := get_tree().change_scene_to_file(game_scene_path)
-	if result != OK:
-		push_error("Shadowman menu could not open game scene: " + game_scene_path)
-		_transitioning = false
-		fade_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fade_back := create_tween()
-		fade_back.tween_property(fade_overlay, "color:a", 0.0, 0.35)
-
+	await SceneTransition.transition_to_scene(
+		game_scene_path,
+		background,
+		$MainUI,
+		Vector2(0.24, 0.66),
+		1.24
+	)
 
 func _on_how_to_pressed() -> void:
 	_play_sfx(click_sound)
 	_animate_click(how_to_button)
 	_show_panel(how_to_panel)
+	close_how_to_button.grab_focus()
 
 
 func _on_settings_pressed() -> void:
 	_play_sfx(click_sound)
 	_animate_click(settings_button)
 	_show_panel(settings_panel)
+	master_slider.focus_mode = Control.FOCUS_ALL
+	master_slider.grab_focus()
 
 
 func _on_quit_pressed() -> void:
@@ -261,12 +285,14 @@ func _on_quit_pressed() -> void:
 func _on_close_how_to_pressed() -> void:
 	_play_sfx(click_sound)
 	_hide_panel(how_to_panel)
+	how_to_button.grab_focus()
 
 
 func _on_back_pressed() -> void:
 	_play_sfx(click_sound)
 	_save_settings()
 	_hide_panel(settings_panel)
+	settings_button.grab_focus()
 
 
 func _show_panel(panel: Control) -> void:
@@ -296,11 +322,22 @@ func _hide_panel(panel: Control) -> void:
 
 func _on_button_hover(button: Button) -> void:
 	_tween_button(button, Vector2(1.025, 1.025), 0.14)
+	_animate_arrow(button, true)
 	_play_sfx(hover_sound)
 
 
 func _on_button_exit(button: Button) -> void:
 	_tween_button(button, Vector2.ONE, 0.14)
+	_animate_arrow(button, false)
+
+
+func _animate_arrow(button: Button, show_arrow: bool) -> void:
+	if not _button_arrows.has(button):
+		return
+	var arrow: Label = _button_arrows[button]
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(arrow, "modulate:a", 1.0 if show_arrow else 0.0, 0.12)
+	tween.tween_property(arrow, "offset_left", 15.0 if show_arrow else 8.0, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _animate_click(button: Button) -> void:
