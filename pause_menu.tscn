@@ -1,0 +1,270 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_pause"]
+[ext_resource type="Theme" path="res://themes/shadowman_menu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://shaders/pause_blur.gdshader" id="3_blur"]
+
+[sub_resource type="ShaderMaterial" id="BlurMaterial"]
+shader = ExtResource("3_blur")
+shader_parameter/blur_lod = 1.25
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 80
+process_mode = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_pause")
+
+[node name="BlurBackground" type="ColorRect" parent="."]
+material = SubResource("BlurMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.005, 0.008, 0.025, 0.62)
+
+[node name="CenterRoot" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PausePanel" type="PanelContainer" parent="CenterRoot"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -270.0
+offset_right = 250.0
+offset_bottom = 270.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseMargin" type="MarginContainer" parent="CenterRoot/PausePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="PauseContent" type="VBoxContainer" parent="CenterRoot/PausePanel/PauseMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PauseTitle" type="Label" parent="CenterRoot/PausePanel/PauseMargin/PauseContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 31
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="PauseSubtitle" type="Label" parent="CenterRoot/PausePanel/PauseMargin/PauseContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.55, 0.73, 0.84, 1)
+text = "TAKE A BREATH. THE SHADOW WAITS."
+horizontal_alignment = 1
+
+[node name="PauseSeparator" type="HSeparator" parent="CenterRoot/PausePanel/PauseMargin/PauseContent"]
+layout_mode = 2
+
+[node name="MainButtons" type="VBoxContainer" parent="CenterRoot/PausePanel/PauseMargin/PauseContent"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ContinueButton" type="Button" parent="CenterRoot/PausePanel/PauseMargin/PauseContent/MainButtons"]
+layout_mode = 2
+text = "CONTINUE"
+
+[node name="SettingsButton" type="Button" parent="CenterRoot/PausePanel/PauseMargin/PauseContent/MainButtons"]
+layout_mode = 2
+text = "SETTINGS"
+
+[node name="MainMenuButton" type="Button" parent="CenterRoot/PausePanel/PauseMargin/PauseContent/MainButtons"]
+layout_mode = 2
+text = "MAIN MENU"
+
+[node name="QuitGameButton" type="Button" parent="CenterRoot/PausePanel/PauseMargin/PauseContent/MainButtons"]
+layout_mode = 2
+text = "QUIT GAME"
+
+[node name="SettingsPanel" type="PanelContainer" parent="CenterRoot"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -235.0
+offset_right = 300.0
+offset_bottom = 235.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsMargin" type="MarginContainer" parent="CenterRoot/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="SettingsContent" type="VBoxContainer" parent="CenterRoot/SettingsPanel/SettingsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SettingsTitle" type="Label" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 29
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="SettingsSubtitle" type="Label" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.55, 0.73, 0.84, 1)
+text = "THE SAME SETTINGS ARE USED IN THE MAIN MENU."
+horizontal_alignment = 1
+
+[node name="SettingsSeparator" type="HSeparator" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+
+[node name="MasterRow" type="HBoxContainer" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MasterLabel" type="Label" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent/MasterRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "MASTER VOLUME"
+vertical_alignment = 1
+
+[node name="MasterSlider" type="HSlider" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MusicRow" type="HBoxContainer" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MusicLabel" type="Label" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent/MusicRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "MUSIC"
+vertical_alignment = 1
+
+[node name="MusicSlider" type="HSlider" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.75
+
+[node name="SFXRow" type="HBoxContainer" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SFXLabel" type="Label" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent/SFXRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "SOUND FX"
+vertical_alignment = 1
+
+[node name="SFXSlider" type="HSlider" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent/SFXRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.85
+
+[node name="FullscreenToggle" type="CheckButton" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+text = "FULLSCREEN"
+
+[node name="SettingsSpacer" type="Control" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackButton" type="Button" parent="CenterRoot/SettingsPanel/SettingsMargin/SettingsContent"]
+layout_mode = 2
+text = "BACK"
+
+[node name="ConfirmPanel" type="PanelContainer" parent="CenterRoot"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -245.0
+offset_top = -120.0
+offset_right = 245.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 5
+
+[node name="ConfirmMargin" type="MarginContainer" parent="CenterRoot/ConfirmPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 20
+
+[node name="ConfirmContent" type="VBoxContainer" parent="CenterRoot/ConfirmPanel/ConfirmMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ConfirmTitle" type="Label" parent="CenterRoot/ConfirmPanel/ConfirmMargin/ConfirmContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "ARE YOU SURE?"
+horizontal_alignment = 1
+
+[node name="ConfirmMessage" type="Label" parent="CenterRoot/ConfirmPanel/ConfirmMargin/ConfirmContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.65, 0.76, 0.88, 1)
+text = "Your current progress may be lost."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="CenterRoot/ConfirmPanel/ConfirmMargin/ConfirmContent"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ConfirmYesButton" type="Button" parent="CenterRoot/ConfirmPanel/ConfirmMargin/ConfirmContent/ConfirmButtons"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+text = "YES, CONTINUE"
+
+[node name="ConfirmCancelButton" type="Button" parent="CenterRoot/ConfirmPanel/ConfirmMargin/ConfirmContent/ConfirmButtons"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+text = "CANCEL"
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+bus = "Music"
+
+[node name="SFXPlayer" type="AudioStreamPlayer" parent="."]
+bus = "SFX"
