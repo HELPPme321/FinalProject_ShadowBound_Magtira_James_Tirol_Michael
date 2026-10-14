@@ -1,66 +1,55 @@
-# Shadowman main menu setup
+# Shadowman Main Menu — setup and testing
 
-## Files added
-- `main_menu.tscn` — menu screen and node tree.
-- `scripts/main_menu.gd` — background drawing, menu actions, panels, audio hooks, animations, and saved settings.
+## Files
+- `main_menu.tscn` — startup UI and popup panels.
+- `scripts/main_menu.gd` — menu buttons, transitions, audio hooks, and persistent settings.
+- `scripts/menu_background_fx.gd` — dust, fog, moon/lamp pulse, title smoke, parallax, and fallback background.
+- `themes/shadowman_menu_theme.tres` — shared colors and reusable UI styles.
+- `assets/menu/shadowman_menu_bg.png` — the supplied full-screen background (add this file locally).
+
+## Add the supplied background
+1. Download the image supplied in chat.
+2. In the Godot project folder, create `assets/menu` if it doesn't exist.
+3. Save the image as `assets/menu/shadowman_menu_bg.png`.
+4. Let Godot import it. `main_menu.gd` loads this exact path automatically and displays it using KEEP_ASPECT_COVERED, preserving proportions while filling the window.
+5. To use different artwork later, assign `Background Art` in the MainMenu Inspector or replace the image at that path.
+
+The background already contains the character and smoke-shadow, so separate sprite overlays are deliberately not added; this avoids drawing the characters twice.
 
 ## Scene tree
 ```text
-MainMenu (Control) [scripts/main_menu.gd]
+MainMenu (Control) [main_menu.gd, Shadowman theme]
+├── Background (TextureRect; full screen, keep aspect covered)
+├── BackgroundEffects (Control; menu_background_fx.gd)
 ├── MainUI (Control)
-│   ├── ShadowSprite (TextureRect)
-│   ├── PlayerSprite (TextureRect)
-│   ├── TitleGlow (Label)
-│   ├── TitleLabel (Label)
-│   ├── Tagline (Label)
-│   ├── TitleDivider (ColorRect)
-│   ├── MenuButtons (VBoxContainer)
-│   │   ├── PlayButton (Button)
-│   │   ├── HowToButton (Button)
-│   │   ├── SettingsButton (Button)
-│   │   └── QuitButton (Button)
-│   └── VersionLabel (Label)
+│   ├── TitleGlow / TitleLabel
+│   ├── Tagline
+│   ├── TitleDivider
+│   ├── MenuButtons
+│   │   ├── PlayButton
+│   │   ├── HowToButton
+│   │   ├── SettingsButton
+│   │   └── QuitButton
+│   └── VersionLabel
 ├── Panels (Control)
-│   ├── HowToPanel (PanelContainer)
-│   │   └── HowToMargin
-│   │       └── HowToContent
-│   │           ├── PanelTitle
-│   │           ├── PanelSubtitle
-│   │           ├── HowToSeparator
-│   │           ├── HowToBody
-│   │           └── CloseButton
-│   └── SettingsPanel (PanelContainer)
-│       └── SettingsMargin
-│           └── SettingsContent
-│               ├── PanelTitle
-│               ├── SettingsSubtitle
-│               ├── SettingsSeparator
-│               ├── MasterRow (MasterLabel + MasterSlider)
-│               ├── MusicRow (MusicLabel + MusicSlider)
-│               ├── SFXRow (SFXLabel + SFXSlider)
-│               ├── FullscreenToggle
-│               ├── SettingsSpacer
-│               └── BackButton
+│   ├── HowToPanel (instructions + Close button)
+│   └── SettingsPanel (master/music/SFX sliders, fullscreen + Back)
 ├── MusicPlayer (AudioStreamPlayer)
 ├── SFXPlayer (AudioStreamPlayer)
 └── FadeOverlay (ColorRect)
 ```
 
-## Sprite and audio hooks
-Select the `MainMenu` root node. Its Inspector exposes:
-- `Player Sprite Texture` — assign a transparent single-frame player PNG.
-- `Shadow Sprite Texture` — assign the shadow image.
-- `Menu Music`, `Hover Sound`, and `Click Sound` — assign audio files when available.
+## How it works
+- PLAY fades into `res://level_1.tscn`.
+- HOW TO PLAY describes movement, TAB, shadow visibility, lighting, and shadow-only switches.
+- SETTINGS has master, music, and sound-effect volume and fullscreen.
+- Settings persist in `user://shadowman_settings.cfg` on this computer.
+- Assign audio files to the MainMenu root's `Menu Music`, `Hover Sound`, and `Click Sound` Inspector properties when ready.
 
-The illustrated character and stretched shadow are generated placeholders until the textures are assigned. For a spritesheet, first create a cropped `AtlasTexture` or export a separate transparent PNG for the menu.
-
-## Settings storage
-Settings are saved locally to `user://shadowman_settings.cfg` by Godot's `ConfigFile`. This path belongs to the user's Godot application data folder, not the Git repository.
-
-## Testing checklist
-1. Run `main_menu.tscn` directly.
-2. Click PLAY: it should fade into `level_1.tscn`.
-3. Open HOW TO PLAY, check the instructions, then close it.
-4. Change all three sliders and toggle fullscreen; close and reopen Settings.
-5. Quit returns control to the desktop.
-6. If anything errors, check the Godot Output panel for the first red error before making further changes.
+## Test checklist
+1. Download the image and save it at `assets/menu/shadowman_menu_bg.png`.
+2. Run `main_menu.tscn` or press F5.
+3. Confirm the art fills the window without distortion and the title/buttons sit in the dark right-hand space.
+4. Try both popups, the panel animations, and the menu-to-level fade.
+5. Change all sliders, toggle fullscreen, return to settings, and verify settings persist after restarting.
+6. Check Godot's Output panel for the first error if anything fails.

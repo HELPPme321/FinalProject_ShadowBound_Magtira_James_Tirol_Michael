@@ -1,6 +1,8 @@
-[gd_scene format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_main_menu"]
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/menu_background_fx.gd" id="2_fx"]
+[ext_resource type="Theme" path="res://themes/shadowman_menu_theme.tres" id="3_theme"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -9,7 +11,31 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_main_menu")
+theme = ExtResource("3_theme")
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -26.0
+offset_top = -26.0
+offset_right = 26.0
+offset_bottom = 26.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundEffects" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_fx")
 
 [node name="MainUI" type="Control" parent="."]
 layout_mode = 1
@@ -20,31 +46,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ShadowSprite" type="TextureRect" parent="MainUI"]
-visible = false
-layout_mode = 0
-offset_left = 205.0
-offset_top = 505.0
-offset_right = 615.0
-offset_bottom = 590.0
-mouse_filter = 2
-
-[node name="PlayerSprite" type="TextureRect" parent="MainUI"]
-visible = false
-layout_mode = 0
-offset_left = 160.0
-offset_top = 365.0
-offset_right = 316.0
-offset_bottom = 590.0
-mouse_filter = 2
-
 [node name="TitleGlow" type="Label" parent="MainUI"]
 layout_mode = 1
 anchors_preset = 0
-anchor_left = 0.52
-anchor_top = 0.16
-anchor_right = 0.97
-anchor_bottom = 0.29
+anchor_left = 0.585
+anchor_top = 0.195
+anchor_right = 0.965
+anchor_bottom = 0.315
 text = "SHADOWMAN"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -53,10 +61,10 @@ mouse_filter = 2
 [node name="TitleLabel" type="Label" parent="MainUI"]
 layout_mode = 1
 anchors_preset = 0
-anchor_left = 0.52
-anchor_top = 0.16
-anchor_right = 0.97
-anchor_bottom = 0.29
+anchor_left = 0.585
+anchor_top = 0.195
+anchor_right = 0.965
+anchor_bottom = 0.315
 text = "SHADOWMAN"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -65,10 +73,11 @@ mouse_filter = 2
 [node name="Tagline" type="Label" parent="MainUI"]
 layout_mode = 1
 anchors_preset = 0
-anchor_left = 0.55
-anchor_top = 0.30
-anchor_right = 0.94
-anchor_bottom = 0.35
+anchor_left = 0.625
+anchor_top = 0.315
+anchor_right = 0.93
+anchor_bottom = 0.36
+text = "TWO FORMS. ONE WAY OUT."
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
@@ -76,24 +85,20 @@ mouse_filter = 2
 [node name="TitleDivider" type="ColorRect" parent="MainUI"]
 layout_mode = 1
 anchors_preset = 0
-anchor_left = 0.65
+anchor_left = 0.695
 anchor_top = 0.385
-anchor_right = 0.85
-anchor_bottom = 0.389
-color = Color(0.26, 0.62, 0.81, 0.65)
+anchor_right = 0.86
+anchor_bottom = 0.388
+color = Color(0.31, 0.75, 0.93, 0.8)
 mouse_filter = 2
 
 [node name="MenuButtons" type="VBoxContainer" parent="MainUI"]
 layout_mode = 1
 anchors_preset = 0
-anchor_left = 0.635
-anchor_top = 0.445
-anchor_right = 0.89
-anchor_bottom = 0.83
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
+anchor_left = 0.665
+anchor_top = 0.425
+anchor_right = 0.92
+anchor_bottom = 0.805
 mouse_filter = 2
 
 [node name="PlayButton" type="Button" parent="MainUI/MenuButtons"]
@@ -115,10 +120,10 @@ text = "QUIT"
 [node name="VersionLabel" type="Label" parent="MainUI"]
 layout_mode = 1
 anchors_preset = 0
-anchor_left = 0.80
-anchor_top = 0.94
+anchor_left = 0.79
+anchor_top = 0.935
 anchor_right = 0.97
-anchor_bottom = 0.98
+anchor_bottom = 0.977
 text = "A SHADOWMAN PROTOTYPE"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -132,6 +137,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+z_index = 10
 
 [node name="HowToPanel" type="PanelContainer" parent="Panels"]
 visible = false
@@ -140,10 +146,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -355.0
-offset_top = -275.0
-offset_right = 355.0
-offset_bottom = 275.0
+offset_left = -345.0
+offset_top = -255.0
+offset_right = 345.0
+offset_bottom = 255.0
 
 [node name="HowToMargin" type="MarginContainer" parent="Panels/HowToPanel"]
 layout_mode = 2
@@ -162,7 +168,7 @@ text = "HOW TO PLAY"
 
 [node name="PanelSubtitle" type="Label" parent="Panels/HowToPanel/HowToMargin/HowToContent"]
 layout_mode = 2
-text = "LEARN TO MOVE BETWEEN TWO FORMS"
+text = "MOVE BETWEEN TWO FORMS"
 
 [node name="HowToSeparator" type="HSeparator" parent="Panels/HowToPanel/HowToMargin/HowToContent"]
 layout_mode = 2
@@ -185,10 +191,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = -230.0
-offset_right = 320.0
-offset_bottom = 230.0
+offset_left = -315.0
+offset_top = -225.0
+offset_right = 315.0
+offset_bottom = 225.0
 
 [node name="SettingsMargin" type="MarginContainer" parent="Panels/SettingsPanel"]
 layout_mode = 2
