@@ -1,9 +1,9 @@
 extends Node2D
-## Temporary procedural replacements for future custom attack/heal/transform
-## animations. Swap this visual out later without changing gameplay logic.
+## Deliberately small fallback effects. Replace this visual layer with custom
+## animations later; the health/transformation/attack code does not depend on it.
 
 @export_enum("attack", "heal", "shadow_enter", "shadow_return", "damage") var effect_type: String = "attack"
-@export var lifetime: float = 0.62
+@export_range(0.15, 1.0, 0.05) var lifetime: float = 0.38
 
 var _elapsed: float = 0.0
 
@@ -16,7 +16,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	var ratio := clampf(_elapsed / maxf(lifetime, 0.01), 0.0, 1.0)
-	scale = Vector2.ONE * lerpf(0.72, 1.42, ratio)
+	scale = Vector2.ONE * lerpf(0.88, 1.12, ratio)
 	modulate.a = 1.0 - ratio
 	queue_redraw()
 	if ratio >= 1.0:
@@ -24,29 +24,24 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var pale_cyan := Color("#91b7c2")
+	var pale_violet := Color("#9c8caf")
+
 	match effect_type:
 		"attack":
-			draw_arc(Vector2.ZERO, 29.0, -1.05, 1.12, 24, Color("#75eaff"), 4.0, true)
-			draw_arc(Vector2.ZERO, 38.0, -0.82, 0.82, 24, Color(0.39, 0.57, 1.0, 0.42), 2.0, true)
-			draw_line(Vector2(8, -27), Vector2(48, 8), Color("#d6fbff"), 3.0, true)
-			draw_line(Vector2(15, -32), Vector2(53, 3), Color(0.37, 0.75, 1.0, 0.55), 1.5, true)
+			# One lean slash and a partial arc; it reads quickly and then clears.
+			draw_arc(Vector2.ZERO, 21.0, -0.84, 0.82, 18, pale_cyan, 2.0, true)
+			draw_line(Vector2(4.0, -21.0), Vector2(33.0, 5.0), Color("#c8d8dc"), 2.0, true)
 		"heal":
-			draw_circle(Vector2.ZERO, 28.0, Color(0.22, 0.91, 0.76, 0.08))
-			draw_arc(Vector2.ZERO, 28.0, 0.0, TAU, 40, Color("#65ffd9"), 3.0, true)
-			draw_line(Vector2(-12, 0), Vector2(12, 0), Color("#c3fff0"), 3.0, true)
-			draw_line(Vector2(0, -12), Vector2(0, 12), Color("#c3fff0"), 3.0, true)
-			for i in range(8):
-				var angle := TAU * float(i) / 8.0
-				var point := Vector2(cos(angle), sin(angle)) * (36.0 + sin(_elapsed * 9.0 + i) * 5.0)
-				draw_circle(point, 2.0, Color(0.33, 1.0, 0.80, 0.8))
+			draw_arc(Vector2.ZERO, 21.0, 0.0, TAU, 28, Color("#80c4b2"), 1.5, true)
+			draw_line(Vector2(-5.0, 0.0), Vector2(5.0, 0.0), Color("#c1ded4"), 2.0, true)
+			draw_line(Vector2(0.0, -5.0), Vector2(0.0, 5.0), Color("#c1ded4"), 2.0, true)
 		"shadow_enter":
-			draw_circle(Vector2.ZERO, 38.0, Color(0.37, 0.16, 0.86, 0.08))
-			draw_arc(Vector2.ZERO, 34.0, _elapsed * 1.2, _elapsed * 1.2 + 4.5, 32, Color("#bd9cff"), 3.0, true)
-			draw_arc(Vector2.ZERO, 46.0, -_elapsed * 0.8, -_elapsed * 0.8 + 3.6, 32, Color(0.29, 0.77, 1.0, 0.55), 2.0, true)
+			draw_arc(Vector2.ZERO, 27.0, -1.9, 1.5, 24, pale_violet, 2.0, true)
+			draw_arc(Vector2.ZERO, 17.0, 1.1, 3.7, 20, Color(0.45, 0.62, 0.74, 0.45), 1.0, true)
 		"shadow_return":
-			draw_arc(Vector2.ZERO, 39.0, _elapsed * 0.8, _elapsed * 0.8 + 4.8, 32, Color("#72eaff"), 3.0, true)
-			draw_circle(Vector2.ZERO, 18.0, Color(0.32, 0.76, 1.0, 0.09))
+			draw_arc(Vector2.ZERO, 23.0, -1.4, 1.4, 24, pale_cyan, 2.0, true)
+			draw_line(Vector2(-4.0, 0.0), Vector2(4.0, 0.0), Color("#d2e2e6"), 1.5, true)
 		"damage":
-			draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 32, Color("#ff637f"), 3.0, true)
-			draw_line(Vector2(-10, -10), Vector2(10, 10), Color("#ff9caa"), 3.0, true)
-			draw_line(Vector2(10, -10), Vector2(-10, 10), Color("#ff9caa"), 3.0, true)
+			draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 18, Color("#bc7880"), 2.0, true)
+			draw_line(Vector2(-5.0, -5.0), Vector2(5.0, 5.0), Color("#d3a0a5"), 1.5, true)
