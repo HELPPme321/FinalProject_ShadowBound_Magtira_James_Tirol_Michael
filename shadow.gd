@@ -58,7 +58,12 @@ func _setup_idle_animation() -> void:
 		var columns := int(idle_sheet.get_width() / 96)
 		var rows := int(idle_sheet.get_height() / 96)
 		if columns * rows == 12:
-			var frames := SpriteFrames.new()
+			# Reuse scene frames so future attack/heal clips survive idle setup.
+			var frames: SpriteFrames = sprite.sprite_frames
+			if frames == null:
+				frames = SpriteFrames.new()
+			if frames.has_animation("idle"):
+				frames.remove_animation("idle")
 			frames.add_animation("idle")
 			frames.set_animation_speed("idle", 10.0)
 			frames.set_animation_loop("idle", true)
