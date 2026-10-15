@@ -51,7 +51,7 @@ mouse_filter = 2
 [node name="TitleGlow" type="Label" parent="MainUI" unique_id=2027790975]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.50
+anchor_left = 0.585
 anchor_top = 0.195
 anchor_right = 0.975
 anchor_bottom = 0.315
@@ -62,7 +62,7 @@ vertical_alignment = 1
 [node name="TitleLabel" type="Label" parent="MainUI" unique_id=644970611]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.50
+anchor_left = 0.585
 anchor_top = 0.195
 anchor_right = 0.975
 anchor_bottom = 0.315
@@ -89,7 +89,7 @@ anchor_top = 0.385
 anchor_right = 0.86
 anchor_bottom = 0.388
 mouse_filter = 2
-color = Color(0.31, 0.75, 0.93, 0.8)
+color = Color(0.36, 0.52, 0.58, 0.44)
 
 [node name="MenuButtons" type="VBoxContainer" parent="MainUI" unique_id=1612178203]
 layout_mode = 1
