@@ -1,36 +1,281 @@
 extends Node2D
+## Level controller: bounded shadow-form timer, cooldown, attacks, healing and HUD.
+## Gameplay timings are exported in the Inspector; missing custom animations are optional.
 
-# How quickly the camera glides to the active character.
+signal shadow_form_started
+signal shadow_form_ended
+signal attack_performed(actor: Node2D)
+signal healed(actor: Node2D, amount: float)
+signal health_depleted
+signal animation_hook_requested(actor: Node, animation_name: StringName)
+
+const EFFECT_SCRIPT = preload("res://scripts/temporary_effect.gd")
+
+@export_group("Camera")
 @export var camera_speed: float = 5.0
 
-# true = we control the player, false = we control the shadow.
-var controlling_player: bool = true
+@export_group("Shadow form")
+@export var transformation_duration: float = 6.0
+@export var transformation_cooldown: float = 9.0
+@export var shadow_follow_offset: Vector2 = Vector2(-30.0, -50.0)
+@export var shadow_return_speed: float = 720.0
+@export var maximum_shadow_distance: float = 360.0
 
-# These find the child nodes by name. The names must match exactly.
-@onready var player = $Player
-@onready var shadow = $shadow
-@onready var camera = $Camera2D
+@export_group("Combat")
+@export var attack_damage: float = 25.0
+@export var attack_range: float = 120.0
+@export var attack_cooldown: float = 0.75
+
+@export_group("Healing")
+@export var max_health: float = 100.0
+@export var starting_health: float = 100.0
+@export var healing_amount: float = 30.0
+@export var healing_cooldown: float = 8.0
+
+var controlling_shadow: bool = false
+var current_health: float = 100.0
+var _transform_time_left: float = 0.0
+var _transform_cooldown_left: float = 0.0
+var _healing_cooldown_left: float = 0.0
+var _attack_cooldown_left: float = 0.0
+var _health_depleted_emitted: bool = false
+
+@onready var player: CharacterBody2D = $Player
+@onready var shadow: CharacterBody2D = $shadow
+@onready var camera: Camera2D = $Camera2D
+@onready var hud: CanvasLayer = get_node_or_null("GameHUD") as CanvasLayer
 
 
 func _ready() -> void:
+	_ensure_action("switch", KEY_TAB)
+	_ensure_action("switch_control", KEY_TAB)
+	_ensure_action("shadow_attack", KEY_SPACE)
+	_ensure_action("heal", KEY_H)
+
+	current_health = clampf(starting_health, 0.0, max_health)
+	shadow.global_position = player.global_position + shadow_follow_offset
+	shadow.set_active(false)
+	player.set_active(true)
 	camera.global_position = player.global_position
-	_update_control()
+	_update_hud()
 
 
-# _unhandled_input runs whenever a key is pressed.
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("switch_control"):
-		controlling_player = not controlling_player  # flip true <-> false
-		_update_control()
-
-
-# Tells each character whether it is the active one.
-func _update_control() -> void:
-	player.set_active(controlling_player)
-	shadow.set_active(not controlling_player)
-
-
-# Every frame, slide the camera toward whoever is active.
 func _process(delta: float) -> void:
-	var target = player if controlling_player else shadow
-	camera.global_position = camera.global_position.lerp(target.global_position, camera_speed * delta)
+	_transform_cooldown_left = maxf(0.0, _transform_cooldown_left - delta)
+	_healing_cooldown_left = maxf(0.0, _healing_cooldown_left - delta)
+	_attack_cooldown_left = maxf(0.0, _attack_cooldown_left - delta)
+
+	if controlling_shadow:
+		_transform_time_left = maxf(0.0, _transform_time_left - delta)
+		if _transform_time_left <= 0.0:
+			_end_shadow_form("SHADOW LINK EXPIRED")
+	else:
+		# The shadow remains connected near the human between transformations.
+		var follow_target := player.global_position + shadow_follow_offset
+		shadow.global_position = shadow.global_position.lerp(
+			follow_target, clampf(shadow_return_speed * delta / 100.0, 0.0, 1.0)
+		)
+
+	var camera_target: Vector2 = shadow.global_position if controlling_shadow else player.global_position
+	camera.global_position = camera.global_position.lerp(
+		camera_target, clampf(camera_speed * delta, 0.0, 1.0)
+	)
+	_update_hud()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).echo:
+		return
+
+	if event.is_action_pressed("switch") or event.is_action_pressed("switch_control"):
+		if controlling_shadow:
+			_end_shadow_form("RETURNING TO OPERATIVE")
+		else:
+			_try_start_shadow_form()
+		get_viewport().set_input_as_handled()
+		return
+
+	if event.is_action_pressed("shadow_attack"):
+		if controlling_shadow:
+			_try_shadow_attack()
+		get_viewport().set_input_as_handled()
+		return
+
+	if event.is_action_pressed("heal"):
+		_try_heal()
+		get_viewport().set_input_as_handled()
+
+
+func _try_start_shadow_form() -> void:
+	if _transform_cooldown_left > 0.0:
+		_show_message("SHADOW LINK RECHARGING")
+		return
+	if current_health <= 0.0:
+		_show_message("OPERATIVE UNAVAILABLE")
+		return
+
+	controlling_shadow = true
+	_transform_time_left = maxf(transformation_duration, 0.1)
+	shadow.global_position = player.global_position + shadow_follow_offset
+	player.set_active(false)
+	shadow.set_active(true)
+
+	var has_custom_animation := _play_optional_animation(shadow, &"enter_shadow")
+	if not has_custom_animation:
+		_spawn_effect("shadow_enter", shadow.global_position)
+	shadow_form_started.emit()
+	_show_message("SHADOW FORM  /  %.1f SECONDS" % _transform_time_left)
+
+
+func _end_shadow_form(message: String = "") -> void:
+	if not controlling_shadow:
+		return
+
+	controlling_shadow = false
+	_transform_time_left = 0.0
+	_transform_cooldown_left = maxf(transformation_cooldown, 0.0)
+	shadow.set_active(false)
+	player.set_active(true)
+
+	var has_custom_animation := _play_optional_animation(player, &"return_from_shadow")
+	if not has_custom_animation:
+		_spawn_effect("shadow_return", player.global_position)
+	shadow_form_ended.emit()
+	if not message.is_empty():
+		_show_message(message)
+
+
+func _try_shadow_attack() -> void:
+	if _attack_cooldown_left > 0.0:
+		_show_message("ATTACK RECHARGING")
+		return
+
+	_attack_cooldown_left = maxf(attack_cooldown, 0.05)
+	var shadow_sprite := shadow.get_node_or_null("Sprite2D") as AnimatedSprite2D
+	var facing_left := shadow_sprite != null and shadow_sprite.flip_h
+	var slash_position := shadow.global_position + Vector2(-30.0 if facing_left else 30.0, -40.0)
+
+	var used_custom_animation := _play_optional_animation(shadow, &"attack")
+	if not used_custom_animation:
+		_spawn_effect("attack", slash_position)
+
+	for target in get_tree().get_nodes_in_group("enemy"):
+		if target is Node2D and is_instance_valid(target):
+			var enemy := target as Node2D
+			if shadow.global_position.distance_to(enemy.global_position) <= attack_range:
+				if enemy.has_method("take_damage"):
+					enemy.call("take_damage", attack_damage)
+
+	attack_performed.emit(shadow)
+
+
+func _try_heal() -> void:
+	if _healing_cooldown_left > 0.0:
+		_show_message("HEALING RECHARGING")
+		return
+	if current_health >= max_health:
+		_show_message("INTEGRITY ALREADY FULL")
+		return
+	if current_health <= 0.0:
+		_show_message("OPERATIVE UNAVAILABLE")
+		return
+
+	var restored := minf(max_health - current_health, healing_amount)
+	current_health += restored
+	_healing_cooldown_left = maxf(healing_cooldown, 0.0)
+
+	var has_custom_animation := _play_optional_animation(player, &"heal")
+	if not has_custom_animation:
+		_spawn_effect("heal", player.global_position + Vector2(0.0, -38.0))
+	healed.emit(player, restored)
+	_show_message("INTEGRITY RESTORED  +%d" % roundi(restored))
+
+
+func take_damage(amount: float) -> void:
+	if amount <= 0.0 or current_health <= 0.0:
+		return
+	current_health = maxf(0.0, current_health - amount)
+	_spawn_effect("damage", player.global_position + Vector2(0.0, -35.0))
+	_show_message("INTEGRITY DAMAGED  -%d" % roundi(amount))
+	if current_health <= 0.0:
+		_health_depleted_emitted = true
+		if controlling_shadow:
+			_end_shadow_form("SHADOW LINK LOST")
+		health_depleted.emit()
+
+
+func _play_optional_animation(actor: Node, animation_name: StringName) -> bool:
+	# This signal is a stable connection point for future custom animation logic.
+	animation_hook_requested.emit(actor, animation_name)
+
+	if actor.has_method("play_optional_animation"):
+		if bool(actor.call("play_optional_animation", animation_name)):
+			return true
+
+	var animation_player := actor.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if animation_player != null and animation_player.has_animation(animation_name):
+		animation_player.play(animation_name)
+		return true
+
+	var sprite := actor.get_node_or_null("Sprite2D") as AnimatedSprite2D
+	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(animation_name):
+		sprite.play(animation_name)
+		return true
+	return false
+
+
+func _spawn_effect(effect_type: String, world_position: Vector2) -> void:
+	var effect := EFFECT_SCRIPT.new() as Node2D
+	effect.set("effect_type", effect_type)
+	add_child(effect)
+	effect.global_position = world_position
+
+
+func _show_message(message: String) -> void:
+	if is_instance_valid(hud) and hud.has_method("show_message"):
+		hud.call("show_message", message)
+
+
+func _update_hud() -> void:
+	if not is_instance_valid(hud) or not hud.has_method("update_state"):
+		return
+
+	var ability_ratio := 1.0
+	var ability_title := "SHADOW LINK  /  TAB"
+	var ability_detail := "READY TO SEPARATE"
+	if controlling_shadow:
+		ability_ratio = _transform_time_left / maxf(transformation_duration, 0.1)
+		ability_title = "SHADOW FORM ACTIVE"
+		ability_detail = "AUTO RETURN  %.1f S" % _transform_time_left
+	elif _transform_cooldown_left > 0.0:
+		ability_ratio = 1.0 - _transform_cooldown_left / maxf(transformation_cooldown, 0.1)
+		ability_title = "SHADOW LINK"
+		ability_detail = "RECHARGING  %.1f S" % _transform_cooldown_left
+
+	var heal_detail := "HEAL  [H]   READY"
+	if _healing_cooldown_left > 0.0:
+		heal_detail = "HEAL RECHARGING  %.1f S" % _healing_cooldown_left
+
+	hud.call(
+		"update_state",
+		current_health,
+		max_health,
+		controlling_shadow,
+		ability_ratio,
+		ability_title,
+		ability_detail,
+		heal_detail
+	)
+
+
+func _ensure_action(action: StringName, physical_key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for existing_event in InputMap.action_get_events(action):
+		if existing_event is InputEventKey:
+			var key_event := existing_event as InputEventKey
+			if key_event.physical_keycode == physical_key:
+				return
+	var event := InputEventKey.new()
+	event.physical_keycode = physical_key
+	InputMap.action_add_event(action, event)
