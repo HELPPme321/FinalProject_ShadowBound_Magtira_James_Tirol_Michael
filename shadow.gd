@@ -27,7 +27,7 @@ func _ready() -> void:
 		return
 
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.position = Vector2(0.0, -42.0)
+	sprite.position = Vector2(0.0, -48.0)
 	if collision_shape != null:
 		collision_shape.position = Vector2(0.0, -26.0)
 		var capsule := CapsuleShape2D.new()
