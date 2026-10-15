@@ -17,6 +17,13 @@ var _message_serial: int = 0
 
 func _ready() -> void:
 	layer = 20
+	var frame := Control.new()
+	frame.name = "PremiumFrame"
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.set_script(load("res://scripts/premium_overlay.gd"))
+	frame.set("mode", "hud")
+	add_child(frame)
 	_build_hud()
 
 
@@ -155,6 +162,10 @@ func _panel_style() -> StyleBoxFlat:
 	style.border_color = Color(0.24, 0.66, 0.84, 0.62)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(5)
+	style.content_margin_left = 17.0
+	style.content_margin_top = 13.0
+	style.content_margin_right = 17.0
+	style.content_margin_bottom = 13.0
 	style.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
 	style.shadow_size = 12
 	style.shadow_offset = Vector2(0, 3)
