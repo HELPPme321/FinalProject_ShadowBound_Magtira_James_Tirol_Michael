@@ -73,7 +73,7 @@ texture = SubResource("PlaceholderTexture2D_wp5od")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=502706763]
 modulate = Color(0.8509804, 0.8627451, 0.9019608, 1)
-position = Vector2(0, -42)
+position = Vector2(0, -48)
 sprite_frames = SubResource("SpriteFrames_k56px")
 autoplay = "default"
 frame_progress = 0.019337019
