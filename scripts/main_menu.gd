@@ -89,12 +89,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	var mouse_target := (get_local_mouse_position() - size * 0.5) * 0.009
-	_parallax = _parallax.lerp(mouse_target, min(delta * 1.7, 1.0))
-	background.position = _background_base_position + _parallax * 1.25
+	var mouse_target := (get_local_mouse_position() - size * 0.5) * 0.004
+	_parallax = _parallax.lerp(mouse_target, minf(delta * 1.2, 1.0))
+	background.position = _background_base_position + _parallax
 
-	title_glow.modulate.a = 0.18 + (sin(_elapsed * 1.35) + 1.0) * 0.05
-	title_label.modulate.a = 0.94 + sin(_elapsed * 1.7) * 0.035
+	# Very slight title breathing; avoid a pulsing/neon-sign effect.
+	title_glow.modulate.a = 0.055 + (sin(_elapsed * 0.55) + 1.0) * 0.012
+	title_label.modulate.a = 0.985 + sin(_elapsed * 0.7) * 0.01
 
 
 func _build_premium_overlay() -> void:
@@ -106,25 +107,25 @@ func _build_premium_overlay() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.set_script(load("res://scripts/premium_overlay.gd"))
 	overlay.set("mode", "menu")
-	overlay.set("accent_color", Color("#78e9ff"))
+	overlay.set("accent_color", Color("#87aeb8"))
 	add_child(overlay)
 	# Keep decorative lines behind the title, buttons and panels.
 	move_child(overlay, $MainUI.get_index())
 
 
 func _setup_visual_style() -> void:
-	title_label.add_theme_font_size_override("font_size", 46)
-	title_label.add_theme_color_override("font_color", Color("#f0f5ff"))
-	title_label.add_theme_color_override("font_outline_color", Color(0.30, 0.83, 1.0, 0.95))
-	title_label.add_theme_constant_override("outline_size", 2)
+	title_label.add_theme_font_size_override("font_size", 43)
+	title_label.add_theme_color_override("font_color", Color("#e2e9ec"))
+	title_label.add_theme_color_override("font_outline_color", Color(0.11, 0.17, 0.22, 0.90))
+	title_label.add_theme_constant_override("outline_size", 1)
 
-	title_glow.add_theme_font_size_override("font_size", 50)
-	title_glow.add_theme_color_override("font_color", Color(0.31, 0.77, 1.0, 0.22))
-	title_glow.add_theme_color_override("font_outline_color", Color(0.19, 0.53, 0.94, 0.16))
-	title_glow.add_theme_constant_override("outline_size", 8)
+	title_glow.add_theme_font_size_override("font_size", 45)
+	title_glow.add_theme_color_override("font_color", Color(0.45, 0.67, 0.73, 0.075))
+	title_glow.add_theme_color_override("font_outline_color", Color(0.19, 0.32, 0.38, 0.04))
+	title_glow.add_theme_constant_override("outline_size", 4)
 
-	tagline.add_theme_font_size_override("font_size", 14)
-	tagline.add_theme_color_override("font_color", Color("#bccbe1"))
+	tagline.add_theme_font_size_override("font_size", 13)
+	tagline.add_theme_color_override("font_color", Color("#a6b4bc"))
 	$MainUI/VersionLabel.add_theme_font_size_override("font_size", 10)
 	$MainUI/VersionLabel.add_theme_color_override("font_color", Color(0.65, 0.75, 0.88, 0.65))
 	menu_buttons.add_theme_constant_override("separation", 10)
@@ -160,43 +161,43 @@ func _setup_visual_style() -> void:
 
 
 func _style_button(button: Button) -> void:
-	button.custom_minimum_size = Vector2(0.0, 48.0)
+	button.custom_minimum_size = Vector2(0.0, 52.0 if button == play_button else 44.0)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.focus_mode = Control.FOCUS_ALL
-	button.add_theme_font_size_override("font_size", 16)
-	button.add_theme_color_override("font_color", Color("#d8e6f6"))
-	button.add_theme_color_override("font_hover_color", Color("#b9f3ff"))
+	button.add_theme_font_size_override("font_size", 16 if button == play_button else 14)
+	button.add_theme_color_override("font_color", Color("#d7e0e5"))
+	button.add_theme_color_override("font_hover_color", Color("#f0f4f5"))
 	button.add_theme_color_override("font_pressed_color", Color("#ffffff"))
-	button.add_theme_color_override("font_focus_color", Color("#eafaff"))
+	button.add_theme_color_override("font_focus_color", Color("#eef4f5"))
 
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.015, 0.026, 0.065, 0.90)
-	normal.border_color = Color(0.26, 0.54, 0.72, 0.72)
+	normal.bg_color = Color(0.025, 0.039, 0.060, 0.88)
+	normal.border_color = Color(0.26, 0.34, 0.40, 0.68)
 	normal.set_border_width_all(1)
+	normal.border_width_left = 2
 	normal.set_corner_radius_all(3)
-	normal.shadow_color = Color(0.0, 0.04, 0.10, 0.52)
-	normal.shadow_size = 10
-	normal.shadow_offset = Vector2(0.0, 3.0)
-	normal.content_margin_left = 22.0
-	normal.content_margin_right = 22.0
+	normal.content_margin_left = 26.0
+	normal.content_margin_right = 18.0
 	normal.content_margin_top = 10.0
 	normal.content_margin_bottom = 10.0
 
+	if button == play_button:
+		normal.bg_color = Color(0.045, 0.077, 0.091, 0.95)
+		normal.border_color = Color("#6f929d")
+		normal.border_width_left = 3
+
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.025, 0.12, 0.19, 0.96)
-	hover.border_color = Color("#78e6ff")
-	hover.set_border_width_all(2)
-	hover.shadow_color = Color(0.15, 0.68, 0.96, 0.30)
-	hover.shadow_size = 17
-	hover.shadow_offset = Vector2(0.0, 3.0)
+	hover.bg_color = Color(0.055, 0.083, 0.103, 0.97)
+	hover.border_color = Color("#88aab3")
+	hover.set_border_width_all(1)
+	hover.border_width_left = 3
 
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.045, 0.16, 0.24, 1.0)
-	pressed.border_color = Color("#c0f6ff")
-	pressed.set_border_width_all(2)
-	pressed.shadow_color = Color(0.25, 0.76, 1.0, 0.36)
-	pressed.shadow_size = 8
+	pressed.bg_color = Color(0.075, 0.11, 0.13, 1.0)
+	pressed.border_color = Color("#b0c6cc")
+	pressed.set_border_width_all(1)
+	pressed.border_width_left = 3
 
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
@@ -204,7 +205,8 @@ func _style_button(button: Button) -> void:
 	button.add_theme_stylebox_override("focus", hover)
 	button.pivot_offset = button.size * 0.5
 	button.resized.connect(func() -> void: button.pivot_offset = button.size * 0.5)
-	# A small arrow appears and slides in on hover or keyboard focus.
+
+	# One calm accent rail anchors each button. Only the arrow animates on focus.
 	var arrow := Label.new()
 	arrow.name = "HoverArrow"
 	arrow.text = "›"
@@ -213,36 +215,26 @@ func _style_button(button: Button) -> void:
 	arrow.anchor_right = 0.0
 	arrow.anchor_top = 0.5
 	arrow.anchor_bottom = 0.5
-	arrow.offset_left = 8.0
-	arrow.offset_right = 34.0
-	arrow.offset_top = -13.0
-	arrow.offset_bottom = 13.0
-	arrow.add_theme_font_size_override("font_size", 24)
-	arrow.add_theme_color_override("font_color", Color("#8be9ff"))
+	arrow.offset_left = 7.0
+	arrow.offset_right = 29.0
+	arrow.offset_top = -12.0
+	arrow.offset_bottom = 12.0
+	arrow.add_theme_font_size_override("font_size", 20)
+	arrow.add_theme_color_override("font_color", Color("#a0bbc2"))
 	arrow.modulate.a = 0.0
 	button.add_child(arrow)
 	_button_arrows[button] = arrow
 
-	var sheen := ColorRect.new()
-	sheen.name = "TopSheen"
-	sheen.anchor_left = 0.0
-	sheen.anchor_right = 1.0
-	sheen.anchor_top = 0.0
-	sheen.anchor_bottom = 0.42
-	sheen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sheen.color = Color(0.45, 0.78, 1.0, 0.045)
-	button.add_child(sheen)
-
 	var rail := ColorRect.new()
-	rail.name = "NeonRail"
+	rail.name = "AccentRail"
 	rail.anchor_left = 0.0
 	rail.anchor_right = 0.0
-	rail.anchor_top = 0.22
-	rail.anchor_bottom = 0.78
+	rail.anchor_top = 0.24
+	rail.anchor_bottom = 0.76
 	rail.offset_left = 7.0
 	rail.offset_right = 9.0
 	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rail.color = Color("#64e6ff")
+	rail.color = Color("#668c96") if button == play_button else Color(0.40, 0.55, 0.60, 0.55)
 	button.add_child(rail)
 
 	button.mouse_entered.connect(_on_button_hover.bind(button))
@@ -254,20 +246,20 @@ func _style_button(button: Button) -> void:
 
 func _style_panel(panel: PanelContainer) -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.018, 0.028, 0.07, 0.96)
-	style.border_color = Color(0.28, 0.62, 0.82, 0.9)
+	style.bg_color = Color(0.014, 0.022, 0.035, 0.985)
+	style.border_color = Color(0.22, 0.30, 0.36, 0.82)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
-	style.shadow_size = 18
-	style.shadow_offset = Vector2(0.0, 6.0)
+	style.set_corner_radius_all(3)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
+	style.shadow_size = 10
+	style.shadow_offset = Vector2(0.0, 4.0)
 	panel.add_theme_stylebox_override("panel", style)
 
 
 func _style_slider(slider: HSlider) -> void:
 	slider.custom_minimum_size = Vector2(250.0, 28.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.modulate = Color("#9beaff")
+	slider.modulate = Color("#9bb5bd")
 
 
 func _setup_how_to_text() -> void:
@@ -373,7 +365,7 @@ func _hide_panel(panel: Control) -> void:
 
 
 func _on_button_hover(button: Button) -> void:
-	_tween_button(button, Vector2(1.025, 1.025), 0.14)
+	_tween_button(button, Vector2(1.012, 1.012), 0.12)
 	_animate_arrow(button, true)
 	_play_sfx(hover_sound)
 
@@ -388,7 +380,7 @@ func _animate_arrow(button: Button, show_arrow: bool) -> void:
 		return
 	var arrow: Label = _button_arrows[button]
 	var tween := create_tween().set_parallel(true)
-	tween.tween_property(arrow, "modulate:a", 1.0 if show_arrow else 0.0, 0.12)
+	tween.tween_property(arrow, "modulate:a", 0.8 if show_arrow else 0.0, 0.12)
 	tween.tween_property(arrow, "offset_left", 15.0 if show_arrow else 8.0, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
