@@ -106,7 +106,7 @@ func _create_active_indicator() -> void:
 		Vector2(7.0, -99.0),
 		Vector2(0.0, -87.0)
 	])
-	_active_arrow.color = Color("#bb9aff")
+	_active_arrow.color = Color("#aa98b6")
 	_active_arrow.z_index = 10
 	add_child(_active_arrow)
 
@@ -136,7 +136,8 @@ func _apply_shadow_tint(active: bool) -> void:
 	if sprite == null:
 		return
 	var alpha := clampf(alpha_when_idle, 0.1, 1.0)
-	sprite.modulate = Color(0.78, 0.66, 1.0, alpha) if active else Color(0.54, 0.47, 0.73, alpha)
+	# Preserve the source palette exactly; only alpha is changed.
+	sprite.modulate = Color(1.0, 1.0, 1.0, alpha)
 
 
 func play_optional_animation(animation_name: StringName) -> bool:
