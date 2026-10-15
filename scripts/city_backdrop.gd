@@ -13,7 +13,7 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	_camera = get_node_or_null(camera_path) as Camera2D
-	z_index = -1
+	z_index = 0
 	queue_redraw()
 
 
