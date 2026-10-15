@@ -1,5 +1,5 @@
 extends Control
-## Main menu for Shadowman. The background artwork and sound files are optional exports.
+## SHADOW DELIVERY premium menu. Existing settings, sound hooks and transitions are retained.
 
 @export var background_art: Texture2D
 @export_file("*.tscn") var game_scene_path: String = "res://level_1.tscn"
@@ -62,6 +62,11 @@ func _ready() -> void:
 	background_fx.set("has_background_art", background_art != null)
 	_background_base_position = background.position
 
+	title_label.text = "SHADOW DELIVERY"
+	title_glow.text = "SHADOW DELIVERY"
+	tagline.text = "DELIVER THROUGH THE DARK"
+	$MainUI/VersionLabel.text = "A NEON STEALTH ADVENTURE"
+	_build_premium_overlay()
 	_setup_visual_style()
 	_setup_how_to_text()
 	_load_settings()
@@ -92,13 +97,28 @@ func _process(delta: float) -> void:
 	title_label.modulate.a = 0.94 + sin(_elapsed * 1.7) * 0.035
 
 
+func _build_premium_overlay() -> void:
+	if get_node_or_null("PremiumOverlay") != null:
+		return
+	var overlay := Control.new()
+	overlay.name = "PremiumOverlay"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.set_script(load("res://scripts/premium_overlay.gd"))
+	overlay.set("mode", "menu")
+	overlay.set("accent_color", Color("#78e9ff"))
+	add_child(overlay)
+	# Keep decorative lines behind the title, buttons and panels.
+	move_child(overlay, $MainUI.get_index())
+
+
 func _setup_visual_style() -> void:
-	title_label.add_theme_font_size_override("font_size", 62)
+	title_label.add_theme_font_size_override("font_size", 46)
 	title_label.add_theme_color_override("font_color", Color("#f0f5ff"))
 	title_label.add_theme_color_override("font_outline_color", Color(0.30, 0.83, 1.0, 0.95))
 	title_label.add_theme_constant_override("outline_size", 2)
 
-	title_glow.add_theme_font_size_override("font_size", 66)
+	title_glow.add_theme_font_size_override("font_size", 50)
 	title_glow.add_theme_color_override("font_color", Color(0.31, 0.77, 1.0, 0.22))
 	title_glow.add_theme_color_override("font_outline_color", Color(0.19, 0.53, 0.94, 0.16))
 	title_glow.add_theme_constant_override("outline_size", 8)
@@ -151,23 +171,32 @@ func _style_button(button: Button) -> void:
 	button.add_theme_color_override("font_focus_color", Color("#eafaff"))
 
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.018, 0.03, 0.075, 0.64)
-	normal.border_color = Color(0.34, 0.54, 0.72, 0.70)
+	normal.bg_color = Color(0.015, 0.026, 0.065, 0.90)
+	normal.border_color = Color(0.26, 0.54, 0.72, 0.72)
 	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(4)
+	normal.set_corner_radius_all(3)
+	normal.shadow_color = Color(0.0, 0.04, 0.10, 0.52)
+	normal.shadow_size = 10
+	normal.shadow_offset = Vector2(0.0, 3.0)
 	normal.content_margin_left = 22.0
 	normal.content_margin_right = 22.0
 	normal.content_margin_top = 10.0
 	normal.content_margin_bottom = 10.0
 
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.025, 0.12, 0.19, 0.92)
+	hover.bg_color = Color(0.025, 0.12, 0.19, 0.96)
 	hover.border_color = Color("#78e6ff")
-	hover.set_border_width_all(1)
+	hover.set_border_width_all(2)
+	hover.shadow_color = Color(0.15, 0.68, 0.96, 0.30)
+	hover.shadow_size = 17
+	hover.shadow_offset = Vector2(0.0, 3.0)
 
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.045, 0.16, 0.24, 0.96)
+	pressed.bg_color = Color(0.045, 0.16, 0.24, 1.0)
 	pressed.border_color = Color("#c0f6ff")
+	pressed.set_border_width_all(2)
+	pressed.shadow_color = Color(0.25, 0.76, 1.0, 0.36)
+	pressed.shadow_size = 8
 
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
@@ -193,6 +222,18 @@ func _style_button(button: Button) -> void:
 	arrow.modulate.a = 0.0
 	button.add_child(arrow)
 	_button_arrows[button] = arrow
+
+	var rail := ColorRect.new()
+	rail.name = "NeonRail"
+	rail.anchor_left = 0.0
+	rail.anchor_right = 0.0
+	rail.anchor_top = 0.22
+	rail.anchor_bottom = 0.78
+	rail.offset_left = 7.0
+	rail.offset_right = 9.0
+	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail.color = Color("#64e6ff")
+	button.add_child(rail)
 
 	button.mouse_entered.connect(_on_button_hover.bind(button))
 	button.focus_entered.connect(_on_button_hover.bind(button))
