@@ -132,7 +132,7 @@ func set_active(value: bool) -> void:
 		glow.visible = false
 
 
-func _apply_shadow_tint(active: bool) -> void:
+func _apply_shadow_tint(_active: bool) -> void:
 	if sprite == null:
 		return
 	var alpha := clampf(alpha_when_idle, 0.1, 1.0)
