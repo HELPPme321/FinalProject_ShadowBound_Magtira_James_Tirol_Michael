@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://cdn8nu4j0j1ft" path="res://scenes/interactables/switch.tscn" id="3_5hph3"]
 [ext_resource type="PackedScene" uid="uid://d0lf81jvevava" path="res://scenes/interactables/door.tscn" id="4_j7kpp"]
 [ext_resource type="PackedScene" uid="uid://bog5ox4bqeewk" path="res://shadow.tscn" id="4_rka8t"]
+[ext_resource type="Script" path="res://scripts/city_backdrop.gd" id="5_city"]
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="6_hud"]
 
 [node name="Level 1" type="Node2D" unique_id=1240549064]
 script = ExtResource("1_ihfcg")
@@ -15,6 +17,10 @@ offset_left = -640.0
 offset_top = -360.0
 offset_right = 640.0
 offset_bottom = 360.0
+color = Color(0.025, 0.039, 0.078, 1)
+
+[node name="CityBackdrop" type="Node2D" parent="."]
+script = ExtResource("5_city")
 
 [node name="Walls" type="Node2D" parent="." unique_id=2086395931]
 
@@ -53,3 +59,7 @@ position = Vector2(-400, 80)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1442650813]
 zoom = Vector2(1.5, 1.5)
+
+[node name="GameHUD" type="CanvasLayer" parent="."]
+layer = 20
+script = ExtResource("6_hud")

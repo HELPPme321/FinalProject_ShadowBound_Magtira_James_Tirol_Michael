@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://themes/shadowman_menu_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://shaders/pause_blur.gdshader" id="3_blur"]
+[ext_resource type="Script" path="res://scripts/premium_overlay.gd" id="4_overlay"]
 
 [sub_resource type="ShaderMaterial" id="BlurMaterial"]
 shader = ExtResource("3_blur")
@@ -31,6 +32,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
 color = Color(0.005, 0.008, 0.025, 0.62)
+
+[node name="PremiumFrame" type="Control" parent="."]
+process_mode = 3
+z_index = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_overlay")
+mode = "hud"
 
 [node name="CenterRoot" type="Control" parent="."]
 theme = ExtResource("2_theme")

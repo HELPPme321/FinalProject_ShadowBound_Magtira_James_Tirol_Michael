@@ -191,7 +191,7 @@ func _on_main_menu_pressed() -> void:
 func _on_quit_game_pressed() -> void:
 	_play_sfx(click_sound)
 	confirm_title.text = "QUIT GAME?"
-	confirm_message.text = "Are you sure you want to exit Shadowman?"
+	confirm_message.text = "Are you sure you want to exit Shadow Delivery?"
 	_confirm_action = "quit"
 	_show_panel(confirm_panel)
 	confirm_cancel_button.grab_focus()

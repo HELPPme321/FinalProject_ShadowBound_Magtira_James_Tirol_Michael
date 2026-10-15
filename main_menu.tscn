@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://tjfdkul2eux0"]
 
 [ext_resource type="Script" uid="uid://c2g7ilvg8m6kv" path="res://scripts/main_menu.gd" id="1_menu"]
-[ext_resource type="Script" uid="uid://c04rkjunjxn6s" path="res://scripts/menu_background_fx.gd" id="2_fx"]
+[ext_resource type="Script" path="res://scripts/menu_background_fx.gd" id="2_fx"]
 [ext_resource type="Theme" uid="uid://bv2d4u6foil7o" path="res://themes/shadowman_menu_theme.tres" id="3_theme"]
 
 [node name="MainMenu" type="Control" unique_id=1610771713]
@@ -51,22 +51,22 @@ mouse_filter = 2
 [node name="TitleGlow" type="Label" parent="MainUI" unique_id=2027790975]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.585
+anchor_left = 0.50
 anchor_top = 0.195
-anchor_right = 0.965
+anchor_right = 0.975
 anchor_bottom = 0.315
-text = "SHADOWMAN"
+text = "SHADOW DELIVERY"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TitleLabel" type="Label" parent="MainUI" unique_id=644970611]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.585
+anchor_left = 0.50
 anchor_top = 0.195
-anchor_right = 0.965
+anchor_right = 0.975
 anchor_bottom = 0.315
-text = "SHADOWMAN"
+text = "SHADOW DELIVERY"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -77,7 +77,7 @@ anchor_left = 0.625
 anchor_top = 0.315
 anchor_right = 0.93
 anchor_bottom = 0.36
-text = "TWO FORMS. ONE WAY OUT."
+text = "DELIVER THROUGH THE DARK"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -123,7 +123,7 @@ anchor_left = 0.79
 anchor_top = 0.935
 anchor_right = 0.97
 anchor_bottom = 0.977
-text = "A SHADOWMAN PROTOTYPE"
+text = "A NEON STEALTH ADVENTURE"
 horizontal_alignment = 2
 vertical_alignment = 1
 
