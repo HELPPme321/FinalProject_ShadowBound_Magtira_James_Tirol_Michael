@@ -62,9 +62,9 @@ vertical_alignment = 1
 [node name="TitleLabel" type="Label" parent="MainUI" unique_id=644970611]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.585
+anchor_left = 0.50
 anchor_top = 0.195
-anchor_right = 0.965
+anchor_right = 0.975
 anchor_bottom = 0.315
 text = "SHADOW DELIVERY"
 horizontal_alignment = 1
