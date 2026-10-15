@@ -190,14 +190,14 @@ func _draw_alley_facades() -> void:
 		Color(0.29, 0.39, 0.50, 0.22), 2.0, true)
 
 	# Recessed shutter and one warm service light add a little story to the alley.
-	draw_rect(Rect2(480.0 - offset, -12.0, 84.0, 92.0), Color("#080d15"))
-	draw_rect(Rect2(490.0 - offset, -2.0, 64.0, 75.0), Color("#101723"))
+	draw_rect(Rect2(480.0 - offset, -111.0, 84.0, 82.0), Color("#080d15"))
+	draw_rect(Rect2(490.0 - offset, -102.0, 64.0, 64.0), Color("#101723"))
 	for line_index in range(5):
-		var y := 10.0 + float(line_index) * 13.0
+		var y := -92.0 + float(line_index) * 10.0
 		draw_line(Vector2(493.0 - offset, y), Vector2(550.0 - offset, y),
 			Color(0.31, 0.39, 0.48, 0.20), 1.0, true)
-	draw_rect(Rect2(621.0 - offset, -57.0, 14.0, 28.0), Color(0.57, 0.47, 0.31, 0.45))
-	draw_rect(Rect2(619.0 - offset, -60.0, 18.0, 3.0), Color(0.44, 0.49, 0.51, 0.25))
+	draw_rect(Rect2(621.0 - offset, -142.0, 14.0, 26.0), Color(0.57, 0.47, 0.31, 0.45))
+	draw_rect(Rect2(619.0 - offset, -145.0, 18.0, 3.0), Color(0.44, 0.49, 0.51, 0.25))
 
 
 func _draw_street() -> void:
