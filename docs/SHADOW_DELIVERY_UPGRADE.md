@@ -29,7 +29,7 @@ The controllers look for these files and build looping idle animations automatic
 - res://sprites/human_idle_strip_8x1.png — eight 96×96 frames, 6 FPS.
 - res://sprites/shadow_idle_sheet_6x2.png or res://sprites/shadow_idle_strip_12x1.png — twelve 96×96 frames, 10 FPS.
 
-The attached reference sheets are 768×96 (human) and 1152×96 (shadow strip). Copy them to the paths above if they aren't already in the local project. These PNGs are not part of this PR, so collaborators won't receive the exact sheets until they're added to the repository. Missing sheets do not break loading: the human uses its scene animation and the shadow uses a temporary silhouette.
+The reference sheets are 768×96 (human) and 1152×96 (shadow strip). The downloadable visual asset pack contains both exact frame layouts plus the background JPG. Extract the pack into the project root, then commit the assets to the feature branch if collaborators need the same art. Missing sheets still do not break loading: the human uses its scene animation and the shadow uses a temporary silhouette.
 
 ## Controls
 
