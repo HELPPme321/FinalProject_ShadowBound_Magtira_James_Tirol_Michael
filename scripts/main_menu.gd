@@ -223,6 +223,16 @@ func _style_button(button: Button) -> void:
 	button.add_child(arrow)
 	_button_arrows[button] = arrow
 
+	var sheen := ColorRect.new()
+	sheen.name = "TopSheen"
+	sheen.anchor_left = 0.0
+	sheen.anchor_right = 1.0
+	sheen.anchor_top = 0.0
+	sheen.anchor_bottom = 0.42
+	sheen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheen.color = Color(0.45, 0.78, 1.0, 0.045)
+	button.add_child(sheen)
+
 	var rail := ColorRect.new()
 	rail.name = "NeonRail"
 	rail.anchor_left = 0.0
