@@ -24,7 +24,7 @@ texture = SubResource("PlaceholderTexture2D_wp5od")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1471931525]
 modulate = Color(0.019607844, 0.015686275, 0.039215688, 0.85)
-position = Vector2(0, -42)
+position = Vector2(0, -48)
 texture_filter = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=389610483]
