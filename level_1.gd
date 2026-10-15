@@ -20,17 +20,21 @@ const EFFECT_SCRIPT = preload("res://scripts/temporary_effect.gd")
 @export var shadow_follow_offset: Vector2 = Vector2(-30.0, -50.0)
 @export var shadow_return_speed: float = 720.0
 @export var maximum_shadow_distance: float = 360.0
+@export var shadow_enter_sound: AudioStream
+@export var shadow_return_sound: AudioStream
 
 @export_group("Combat")
 @export var attack_damage: float = 25.0
 @export var attack_range: float = 120.0
 @export var attack_cooldown: float = 0.75
+@export var attack_sound: AudioStream
 
 @export_group("Healing")
 @export var max_health: float = 100.0
 @export var starting_health: float = 100.0
 @export var healing_amount: float = 30.0
 @export var healing_cooldown: float = 8.0
+@export var healing_sound: AudioStream
 
 var controlling_shadow: bool = false
 var current_health: float = 100.0
@@ -39,6 +43,7 @@ var _transform_cooldown_left: float = 0.0
 var _healing_cooldown_left: float = 0.0
 var _attack_cooldown_left: float = 0.0
 var _health_depleted_emitted: bool = false
+var _sfx_player: AudioStreamPlayer
 
 @onready var player: CharacterBody2D = $Player
 @onready var shadow: CharacterBody2D = $shadow
@@ -52,12 +57,28 @@ func _ready() -> void:
 	_ensure_action("shadow_attack", KEY_SPACE)
 	_ensure_action("heal", KEY_H)
 
+	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.name = "GameplaySFX"
+	if AudioServer.get_bus_index("SFX") >= 0:
+		_sfx_player.bus = "SFX"
+	else:
+		_sfx_player.bus = "Master"
+	add_child(_sfx_player)
+
 	current_health = clampf(starting_health, 0.0, max_health)
 	shadow.global_position = player.global_position + shadow_follow_offset
 	shadow.set_active(false)
 	player.set_active(true)
 	camera.global_position = player.global_position
 	_update_hud()
+
+
+func _physics_process(_delta: float) -> void:
+	if not controlling_shadow or maximum_shadow_distance <= 0.0:
+		return
+	var offset := shadow.global_position - player.global_position
+	if offset.length() > maximum_shadow_distance:
+		shadow.global_position = player.global_position + offset.normalized() * maximum_shadow_distance
 
 
 func _process(delta: float) -> void:
@@ -75,6 +96,11 @@ func _process(delta: float) -> void:
 		shadow.global_position = shadow.global_position.lerp(
 			follow_target, clampf(shadow_return_speed * delta / 100.0, 0.0, 1.0)
 		)
+
+	var player_sprite := player.get_node_or_null("Sprite2D") as AnimatedSprite2D
+	var shadow_sprite := shadow.get_node_or_null("Sprite2D") as AnimatedSprite2D
+	if not controlling_shadow and player_sprite != null and shadow_sprite != null:
+		shadow_sprite.flip_h = player_sprite.flip_h
 
 	var camera_target: Vector2 = shadow.global_position if controlling_shadow else player.global_position
 	camera.global_position = camera.global_position.lerp(
@@ -116,6 +142,7 @@ func _try_start_shadow_form() -> void:
 
 	controlling_shadow = true
 	_transform_time_left = maxf(transformation_duration, 0.1)
+	_play_sound(shadow_enter_sound)
 	shadow.global_position = player.global_position + shadow_follow_offset
 	player.set_active(false)
 	shadow.set_active(true)
@@ -134,6 +161,7 @@ func _end_shadow_form(message: String = "") -> void:
 	controlling_shadow = false
 	_transform_time_left = 0.0
 	_transform_cooldown_left = maxf(transformation_cooldown, 0.0)
+	_play_sound(shadow_return_sound)
 	shadow.set_active(false)
 	player.set_active(true)
 
@@ -151,6 +179,7 @@ func _try_shadow_attack() -> void:
 		return
 
 	_attack_cooldown_left = maxf(attack_cooldown, 0.05)
+	_play_sound(attack_sound)
 	var shadow_sprite := shadow.get_node_or_null("Sprite2D") as AnimatedSprite2D
 	var facing_left := shadow_sprite != null and shadow_sprite.flip_h
 	var slash_position := shadow.global_position + Vector2(-30.0 if facing_left else 30.0, -40.0)
@@ -183,6 +212,7 @@ func _try_heal() -> void:
 	var restored := minf(max_health - current_health, healing_amount)
 	current_health += restored
 	_healing_cooldown_left = maxf(healing_cooldown, 0.0)
+	_play_sound(healing_sound)
 
 	var has_custom_animation := _play_optional_animation(player, &"heal")
 	if not has_custom_animation:
@@ -229,6 +259,14 @@ func _spawn_effect(effect_type: String, world_position: Vector2) -> void:
 	effect.set("effect_type", effect_type)
 	add_child(effect)
 	effect.global_position = world_position
+
+
+func _play_sound(stream: AudioStream) -> void:
+	# Audio is optional; missing sound files do not block gameplay.
+	if stream == null or not is_instance_valid(_sfx_player):
+		return
+	_sfx_player.stream = stream
+	_sfx_player.play()
 
 
 func _show_message(message: String) -> void:
