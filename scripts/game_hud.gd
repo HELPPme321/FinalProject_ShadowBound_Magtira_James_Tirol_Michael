@@ -5,6 +5,8 @@ var _root: Control
 var _health_bar: ProgressBar
 var _health_value: Label
 var _ability_bar: ProgressBar
+var _ability_fill_cyan: StyleBoxFlat
+var _ability_fill_violet: StyleBoxFlat
 var _ability_title: Label
 var _ability_detail: Label
 var _heal_detail: Label
@@ -47,12 +49,14 @@ func _build_hud() -> void:
 	health_stack.add_child(_health_bar)
 
 	var ability_panel := PanelContainer.new()
-	ability_panel.position = Vector2(0, 22)
 	ability_panel.anchor_left = 1.0
 	ability_panel.anchor_right = 1.0
 	ability_panel.offset_left = -324.0
 	ability_panel.offset_right = -24.0
+	ability_panel.offset_top = 22.0
+	ability_panel.offset_bottom = 134.0
 	ability_panel.custom_minimum_size = Vector2(300, 112)
+	ability_panel.size = Vector2(300, 112)
 	ability_panel.add_theme_stylebox_override("panel", _panel_style())
 	_root.add_child(ability_panel)
 
@@ -62,6 +66,8 @@ func _build_hud() -> void:
 	_ability_title = _make_label("SHADOW LINK  /  TAB", 12, Color("#c5a9ff"))
 	ability_stack.add_child(_ability_title)
 	_ability_bar = _make_progress_bar(12, Color("#a98aff"))
+	_ability_fill_cyan = _progress_fill(Color("#6ee9ff"))
+	_ability_fill_violet = _progress_fill(Color("#b99aff"))
 	ability_stack.add_child(_ability_bar)
 	_ability_detail = _make_label("READY TO SEPARATE", 12, Color("#e8e1ff"))
 	ability_stack.add_child(_ability_detail)
@@ -115,7 +121,7 @@ func update_state(
 	_ability_detail.text = ability_detail
 	_heal_detail.text = heal_detail
 	_ability_bar.add_theme_stylebox_override("fill",
-		_progress_fill(Color("#b99aff") if shadow_active else Color("#6ee9ff")))
+		_ability_fill_violet if shadow_active else _ability_fill_cyan)
 
 
 func show_message(message: String, duration: float = 1.4) -> void:
@@ -138,6 +144,7 @@ func _make_panel(position_value: Vector2, size_value: Vector2) -> PanelContainer
 	var panel := PanelContainer.new()
 	panel.position = position_value
 	panel.custom_minimum_size = size_value
+	panel.size = size_value
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	return panel
 
