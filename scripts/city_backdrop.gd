@@ -42,15 +42,15 @@ func _draw() -> void:
 
 	# Far skyline: narrow buildings with scattered windows.
 	var far_shift := fposmod(_camera_x * far_parallax + 4000.0, 142.0)
-	for i in range(-22, 23):
+	for i in range(-16, 17):
 		var x := float(i) * 142.0 - far_shift
 		var building_h := 150.0 + float(abs(i * 37 + 13) % 190)
 		var top := -125.0 - building_h
 		var width := 118.0 + float(abs(i * 19 + 5) % 21)
 		draw_rect(Rect2(x, top, width, building_h + 260.0), Color("#0b1226"))
 		draw_rect(Rect2(x + 7.0, top + 7.0, width - 14.0, 3.0), Color(0.23, 0.55, 0.78, 0.20))
-		for row in range(int(building_h / 25.0)):
-			for col in range(3):
+		for row in range(int(building_h / 34.0)):
+			for col in range(2):
 				if (i * 17 + row * 7 + col * 11) % 5 == 0:
 					continue
 				var wx := x + 13.0 + float(col) * 28.0
@@ -61,14 +61,14 @@ func _draw() -> void:
 
 	# Mid-distance rooftop silhouettes and neon sign panels.
 	var near_shift := fposmod(_camera_x * near_parallax + 3000.0, 246.0)
-	for i in range(-12, 13):
+	for i in range(-9, 10):
 		var x := float(i) * 246.0 - near_shift
 		var top := -85.0 - float(abs(i * 31 + 7) % 100)
 		var width := 190.0 + float(abs(i * 13) % 30)
 		draw_rect(Rect2(x, top, width, 300.0), Color("#0b1020"))
 		draw_rect(Rect2(x + 14.0, top + 15.0, width - 28.0, 2.0), Color(0.28, 0.45, 0.65, 0.35))
-		for row in range(4):
-			for col in range(5):
+		for row in range(3):
+			for col in range(4):
 				if (i + row * 3 + col * 5) % 4 == 0:
 					continue
 				var window_color := Color(0.17, 0.68, 0.92, 0.25) if (i + col) % 2 == 0 else Color(0.86, 0.49, 0.30, 0.19)
