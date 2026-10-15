@@ -1,43 +1,44 @@
-# SHADOW DELIVERY — Upgrade Notes
+# SHADOW DELIVERY — Visual and Gameplay Upgrade
 
-## Preserved project structure
+## Art direction
 
-The upgrade builds on the existing main menu, level 1, player and shadow scenes, pause menu, scene transitions, doors, switches, walls, and saved audio/display settings. The main branch is not changed.
+The existing human and shadow silhouettes are the visual anchors. The UI and world use a restrained night palette: ink blue-black, stone blue, a muted moonlit cyan, and a small amount of warm window light. The shadow sprite is not recolored; only its existing transparency is applied. Active control uses a small marker rather than a large glow.
 
-## Included upgrades
+## Visual changes
 
-- The main menu is branded SHADOW DELIVERY and has custom cyan neon button rails and sheen, hover/click motion, corner-frame detail, and drifting particles.
-- Level 1 draws a procedural nighttime skyline, lit windows, street lamps, neon reflections, fog, and rain/dust so an extra city-art pack is not required.
-- The gameplay HUD displays health, shadow-link duration/cooldown, healing cooldown, and short feedback messages.
-- TAB enters shadow form for a configurable duration. Control returns automatically at expiry, and another transformation is blocked while cooldown runs. TAB again returns early and also starts cooldown.
-- SPACE produces a procedural shadow-attack effect and calls take_damage on nearby nodes in the enemy group that implement that method.
-- H heals up to the maximum health and starts a configurable cooldown. Level 1 exposes take_damage(amount) for future hazard/enemy scripts to call.
-- Procedural effects cover attack, healing, damage, transformation, and return. Optional custom animation clips are checked before playback, so their absence won't crash gameplay.
-- Optional AudioStream exports are available on Level 1 for shadow entering/returning, attack, and healing.
-- The earlier empty-tween transition path is fixed.
+- The existing main menu illustration remains the source artwork. The texture is now fit without cropping the high moon and is given only a slight parallax, subdued lamp haze, a few dust flecks, and low fog.
+- Main menu buttons use a quiet left rail, thin low-contrast borders, a special-but-muted Play button, a small hover arrow, and short hover/click movement. Large neon shadows and bright scan effects were removed.
+- scripts/city_backdrop.gd draws a deliberately uneven alley: distinct roof profiles, sparse warm/cool windows, stepped side facades, a service shutter, curb, pavement seams, shallow puddles, a drain, two lamps, slow steam, and very light rain. The city is still code-drawn, so it does not require a new background pack.
+- The HUD and pause screen use the same restrained frame and panel palette. Health, link duration/cooldown, and healing status remain readable and use color only as status feedback.
+- Temporary effects for attacks, healing, damage, entering shadow form, and returning were reduced to small, short marks rather than broad rings and particle bursts.
 
-## Tune in the Level 1 Inspector
+## Gameplay systems retained
 
-Shadow form: transformation_duration, transformation_cooldown, shadow_follow_offset, shadow_return_speed, maximum_shadow_distance, shadow_enter_sound, shadow_return_sound.
+- TAB (also the existing switch_control action) enters shadow form; pressing it again returns early. When transformation_duration expires, control returns automatically and transformation_cooldown must finish before the next activation.
+- The shadow is clamped to maximum_shadow_distance. Follow offset/speed, duration, and cooldown are configurable in the Level 1 Inspector.
+- SPACE triggers the attack effect and checks nodes in the enemy group. A target can implement take_damage(amount) to receive attack_damage.
+- H restores up to healing_amount, capped by max_health, and starts healing_cooldown. take_damage(amount) is available for a future hazard or enemy to call.
+- Optional sounds are exposed as shadow_enter_sound, shadow_return_sound, attack_sound, and healing_sound; empty fields are ignored.
+- Future animation clips are optional. The controller only plays enter_shadow, return_from_shadow, attack, or heal when a matching animation exists; otherwise it emits the animation hook and uses a restrained procedural effect.
+- The transition code no longer creates an empty tween when a scene change has no opening animation.
 
-Combat: attack_damage, attack_range, attack_cooldown, attack_sound.
+## Character sprite sheets
 
-Healing: max_health, starting_health, healing_amount, healing_cooldown, healing_sound.
+The controllers look for these files and build looping idle animations automatically:
 
-Camera: camera_speed.
+- res://sprites/human_idle_strip_8x1.png — eight 96×96 frames, 6 FPS.
+- res://sprites/shadow_idle_sheet_6x2.png or res://sprites/shadow_idle_strip_12x1.png — twelve 96×96 frames, 10 FPS.
+
+The attached reference sheets are 768×96 (human) and 1152×96 (shadow strip). Copy them to the paths above if they aren't already in the local project. These PNGs are not part of this PR, so collaborators won't receive the exact sheets until they're added to the repository. Missing sheets do not break loading: the human uses its scene animation and the shadow uses a temporary silhouette.
 
 ## Controls
 
-- WASD or arrow keys: move the active character.
-- TAB: enter shadow form; press again to return early.
-- SPACE: attack during shadow form.
+- WASD / arrow keys: move the active character.
+- TAB: enter shadow form, or return early.
+- SPACE: attack while controlling the shadow.
 - H: heal when health is below maximum.
 - ESC: pause.
 
-## Sprite sheets
+## Verification status
 
-The controllers look for res://sprites/human_idle_strip_8x1.png and either res://sprites/shadow_idle_sheet_6x2.png or res://sprites/shadow_idle_strip_12x1.png. Human sheets need eight 96x96 frames; shadow sheets need twelve 96x96 frames. Without these images, the human keeps the animation already in its scene and the shadow displays a procedural silhouette. Add the PNG files to the repository if collaborators need the exact same characters.
-
-## Verification
-
-The repository and scene references were inspected, but this environment cannot launch the Godot editor. After checking out this branch, import the project and run the main menu with F5. Test F6 on level_1.tscn, TAB entry and automatic timeout, cooldown blocking, SPACE attack feedback, and H healing after calling take_damage(20) once from a test script or hazard. Check the Godot Output panel before merging.
+The existing project files and node paths were inspected before edits. The visual code was reviewed for consistency, but Godot is not installed in the editing environment, so the game could not be launched for an in-engine art pass here. After pulling the branch, run F5 and inspect the main menu; run level_1.tscn with F6 to check city layering, collision readability, HUD spacing, transformation timeout/cooldown, attack feedback, healing, and the Output panel before merging.
