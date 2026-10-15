@@ -86,7 +86,7 @@ func _create_active_indicator() -> void:
 		Vector2(7.0, -99.0),
 		Vector2(0.0, -87.0)
 	])
-	_active_arrow.color = Color("#7de8ff")
+	_active_arrow.color = Color("#a6c7ce")
 	_active_arrow.z_index = 10
 	add_child(_active_arrow)
 
@@ -111,8 +111,9 @@ func set_active(value: bool) -> void:
 	is_active = value
 	if is_instance_valid(_active_arrow):
 		_active_arrow.visible = value
+	# Active state is shown by the small marker, not by recoloring the character art.
 	if sprite != null:
-		sprite.modulate = Color.WHITE if value else Color("#aeb8ca")
+		sprite.modulate = Color.WHITE
 	if glow != null:
 		glow.visible = false
 
