@@ -65,7 +65,7 @@ func _ready() -> void:
 	title_label.text = "SHADOW DELIVERY"
 	title_glow.text = "SHADOW DELIVERY"
 	tagline.text = "DELIVER THROUGH THE DARK"
-	$MainUI/VersionLabel.text = "A NEON STEALTH ADVENTURE"
+	$MainUI/VersionLabel.text = "CHAPTER 01  /  AFTER DARK"
 	_build_premium_overlay()
 	_setup_visual_style()
 	_setup_how_to_text()
@@ -265,7 +265,7 @@ func _style_slider(slider: HSlider) -> void:
 func _setup_how_to_text() -> void:
 	how_to_body.bbcode_enabled = true
 	how_to_body.scroll_active = false
-	how_to_body.text = "[color=#8be9ff][b]MOVE[/b][/color]\nUse [b]W A S D[/b] or the [b]ARROW KEYS[/b] to move.\n\n[color=#8be9ff][b]SHADOW FORM  /  TAB[/b][/color]\nSeparate into shadow form for a limited time. Control the shadow freely; control returns automatically when the link expires. The link then needs time to recharge.\n\n[color=#8be9ff][b]SHADOW ATTACK  /  SPACE[/b][/color]\nAttack while in shadow form. Future enemy scenes can join the [b]enemy[/b] group and implement [b]take_damage(amount)[/b].\n\n[color=#8be9ff][b]HEAL  /  H[/b][/color]\nRestore integrity when it is below maximum. Healing has a cooldown.\n\n[color=#8be9ff][b]PUZZLES[/b][/color]\nUse doors, switches and the environment to find your route through the city."
+	how_to_body.text = "[color=#8bb5bf][b]MOVE[/b][/color]\nUse [b]W A S D[/b] or the [b]ARROW KEYS[/b] to move.\n\n[color=#8bb5bf][b]SHADOW FORM  /  TAB[/b][/color]\nSeparate into shadow form for a limited time. Control the shadow freely; control returns automatically when the link expires. The link then needs time to recharge.\n\n[color=#8bb5bf][b]SHADOW ATTACK  /  SPACE[/b][/color]\nAttack while in shadow form. Future enemy scenes can join the [b]enemy[/b] group and implement [b]take_damage(amount)[/b].\n\n[color=#8bb5bf][b]HEAL  /  H[/b][/color]\nRestore integrity when it is below maximum. Healing has a cooldown.\n\n[color=#8bb5bf][b]PUZZLES[/b][/color]\nUse doors, switches and the environment to find your route through the city."
 
 
 func _connect_controls() -> void:
