@@ -17,7 +17,7 @@ offset_left = -640.0
 offset_top = -360.0
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.025, 0.039, 0.078, 1)
+color = Color(0.025, 0.031, 0.048, 1)
 
 [node name="CityBackdrop" type="Node2D" parent="."]
 script = ExtResource("5_city")
