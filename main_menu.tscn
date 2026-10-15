@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://tjfdkul2eux0"]
 
 [ext_resource type="Script" uid="uid://c2g7ilvg8m6kv" path="res://scripts/main_menu.gd" id="1_menu"]
-[ext_resource type="Script" uid="uid://c04rkjunjxn6s" path="res://scripts/menu_background_fx.gd" id="2_fx"]
+[ext_resource type="Script" path="res://scripts/menu_background_fx.gd" id="2_fx"]
 [ext_resource type="Theme" uid="uid://bv2d4u6foil7o" path="res://themes/shadowman_menu_theme.tres" id="3_theme"]
 
 [node name="MainMenu" type="Control" unique_id=1610771713]
