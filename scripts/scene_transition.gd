@@ -43,30 +43,28 @@ func transition_to_scene(
 	var old_background_scale := Vector2.ONE
 	var old_background_pivot := Vector2.ZERO
 	var old_ui_alpha := 1.0
-	var has_opening_track := false
-	var opening := create_tween().set_parallel(true)
-
-	if is_instance_valid(background_to_zoom):
-		old_background_scale = background_to_zoom.scale
-		old_background_pivot = background_to_zoom.pivot_offset
-		background_to_zoom.pivot_offset = background_to_zoom.size * zoom_focus
-		opening.tween_property(
-			background_to_zoom,
-			"scale",
-			old_background_scale * zoom_amount,
-			0.92
-		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-		has_opening_track = true
-
-	if is_instance_valid(menu_ui_to_fade):
-		old_ui_alpha = menu_ui_to_fade.modulate.a
-		opening.tween_property(menu_ui_to_fade, "modulate:a", 0.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		has_opening_track = true
-
+	var has_opening_track := is_instance_valid(background_to_zoom) or is_instance_valid(menu_ui_to_fade)
 	if has_opening_track:
+		var opening := create_tween().set_parallel(true)
+
+		if is_instance_valid(background_to_zoom):
+			old_background_scale = background_to_zoom.scale
+			old_background_pivot = background_to_zoom.pivot_offset
+			background_to_zoom.pivot_offset = background_to_zoom.size * zoom_focus
+			opening.tween_property(
+				background_to_zoom,
+				"scale",
+				old_background_scale * zoom_amount,
+				0.92
+			).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+		if is_instance_valid(menu_ui_to_fade):
+			old_ui_alpha = menu_ui_to_fade.modulate.a
+			opening.tween_property(menu_ui_to_fade, "modulate:a", 0.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
 		await opening.finished
 	else:
-		# Main-menu transitions initiated from the pause screen have no image/UI to zoom.
+		# Pause-menu transitions have no opening UI/background animation.
 		await get_tree().create_timer(0.22).timeout
 
 	var darken := create_tween()
