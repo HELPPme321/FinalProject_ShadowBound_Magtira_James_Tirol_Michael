@@ -18,12 +18,15 @@ motion_mode = 1
 script = ExtResource("1_6pqxc")
 
 [node name="Glow" type="Sprite2D" parent="." unique_id=1797013901]
+visible = false
 modulate = Color(0.48235294, 0.36078432, 1, 0)
 texture = SubResource("PlaceholderTexture2D_wp5od")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1471931525]
-modulate = Color(0.019607844, 0.015686275, 0.039215688, 1)
-texture = SubResource("PlaceholderTexture2D_k56px")
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1471931525]
+modulate = Color(0.019607844, 0.015686275, 0.039215688, 0.85)
+position = Vector2(0, -42)
+texture_filter = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=389610483]
+position = Vector2(0, -26)
 shape = SubResource("RectangleShape2D_vkdpk")
