@@ -9,6 +9,7 @@ extends Node2D
 @export var draw_weather: bool = true
 
 var _camera: Camera2D
+var _background_texture: Texture2D
 var _camera_x: float = 0.0
 var _time: float = 0.0
 var _redraw_wait: float = 0.0
@@ -17,6 +18,13 @@ var _redraw_wait: float = 0.0
 func _ready() -> void:
 	_camera = get_node_or_null(camera_path) as Camera2D
 	z_index = 0
+
+	# Prefer the hand-painted background pack. Keep the procedural fallback
+	# for teammates who haven't copied the art files into the project yet.
+	var background_path := "res://assets/backgrounds/level_1_dark_city.jpg"
+	if ResourceLoader.exists(background_path):
+		_background_texture = load(background_path) as Texture2D
+
 	queue_redraw()
 
 
@@ -25,7 +33,9 @@ func _process(delta: float) -> void:
 	_redraw_wait += delta
 
 	if is_instance_valid(_camera):
-		global_position = _camera.global_position
+		# Camera-follow plus a little drift gives the background depth without
+		# letting the edges of the texture enter the viewport in this compact room.
+		global_position = Vector2(_camera.global_position.x * 0.90, _camera.global_position.y * 0.95)
 		_camera_x = _camera.global_position.x
 
 	# Atmosphere moves slowly; don't rebuild every line and window every frame.
@@ -35,6 +45,18 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _background_texture != null:
+		# The image's lower half is deliberately open paving for the actors,
+		# while buildings and moon sit behind them in the upper half.
+		draw_texture_rect(
+			_background_texture,
+			Rect2(-640.0, -470.0, 1280.0, 720.0),
+			false,
+			Color.WHITE
+		)
+		return
+
+	# Fallback for a project checkout without the supplied image pack.
 	_draw_sky()
 	_draw_distant_roofs()
 	_draw_alley_facades()
