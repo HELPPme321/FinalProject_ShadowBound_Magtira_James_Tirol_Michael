@@ -249,6 +249,7 @@ func _style_button(button: Button) -> void:
 	button.focus_entered.connect(_on_button_hover.bind(button))
 	button.mouse_exited.connect(_on_button_exit.bind(button))
 	button.focus_exited.connect(_on_button_exit.bind(button))
+	button.pressed.connect(_on_any_button_pressed.bind(button))
 
 
 func _style_panel(panel: PanelContainer) -> void:
@@ -406,6 +407,13 @@ func _tween_button(button: Control, target_scale: Vector2, duration: float) -> v
 	var tween := create_tween()
 	_button_tweens[button] = tween
 	tween.tween_property(button, "scale", target_scale, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _on_any_button_pressed(button: Button) -> void:
+	_tween_button(button, Vector2(0.96, 0.96), 0.06)
+	await get_tree().create_timer(0.06).timeout
+	if is_instance_valid(button):
+		_tween_button(button, Vector2.ONE, 0.12)
 
 
 func _play_sfx(stream: AudioStream) -> void:
