@@ -35,7 +35,7 @@ color = Color(0.005, 0.008, 0.025, 0.62)
 
 [node name="PremiumFrame" type="Control" parent="."]
 process_mode = 3
-z_index = 1
+z_index = 0
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
