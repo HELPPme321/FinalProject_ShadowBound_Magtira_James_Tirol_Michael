@@ -93,8 +93,8 @@ func _process(delta: float) -> void:
 	else:
 		# The shadow remains connected near the human between transformations.
 		var follow_target := player.global_position + shadow_follow_offset
-		shadow.global_position = shadow.global_position.lerp(
-			follow_target, clampf(shadow_return_speed * delta / 100.0, 0.0, 1.0)
+		shadow.global_position = shadow.global_position.move_toward(
+			follow_target, maxf(shadow_return_speed, 0.0) * delta
 		)
 
 	var player_sprite := player.get_node_or_null("Sprite2D") as AnimatedSprite2D
