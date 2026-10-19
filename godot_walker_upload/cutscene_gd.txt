@@ -647,3 +647,53 @@ func _build_lab() -> Dictionary:
 	# central machine
 	Art.rect(world, Vector2(350, 70), Vector2(54, 222), Color("0b161b"))
 	Art.glow(world, Vector2(377, 120), Vector2(34, 34), Color(0.6, 0.2, 1.0, 0.25))
+	var tubes: Array = []
+	var captives: Array = []
+	for i in 4:
+		var x := 150.0 + float(i) * 52.0
+		Art.glow(world, Vector2(x + 20.0, 200), Vector2(24, 80), Color(0.5, 0.15, 0.9, 0.12))
+		var cap := Art.person(world, Color(0.02, 0.02, 0.04), 1.6, false, Color(0, 0, 0, 0), Color(0.5, 0.15, 0.9, 0.18))
+		cap.position = Vector2(x + 20.0, GROUND - 4.0)
+		captives.append(cap)
+		var glass := Art.rect(world, Vector2(x, 110), Vector2(40, 182), Color(0.2, 0.9, 0.8, 0.14))
+		Art.rect(world, Vector2(x - 3, 106), Vector2(46, 6), Color("0a1418"))
+		Art.rect(world, Vector2(x - 3, 288), Vector2(46, 6), Color("0a1418"))
+		tubes.append(glass)
+		# energy packets drain toward the machine
+		var pk := Art.rect(world, Vector2(x + 18.0, 108), Vector2(4, 4), Color(0.7, 0.4, 1.0))
+		pk.material = Art.additive()
+		var ptw := create_tween().set_loops()
+		ptw.tween_interval(float(i) * 0.35)
+		ptw.tween_property(pk, "position", Vector2(x + 18.0, 49.0), 0.5)
+		ptw.tween_property(pk, "position", Vector2(375.0, 49.0), 0.8)
+		ptw.tween_property(pk, "position", Vector2(375.0, 100.0), 0.3)
+	# clone soldiers
+	var clones: Array = []
+	for row in 2:
+		for col in 3:
+			var c := Art.person(world, Color(0.015, 0.02, 0.025), 1.7, false, Color(1.0, 0.15, 0.1), Color(0, 0, 0, 0))
+			c.position = Vector2(450.0 + float(col) * 52.0, GROUND - float(row) * 14.0)
+			Art.face(c, false)
+			clones.append(c)
+	return {"tubes": tubes, "captives": captives, "clones": clones}
+
+func _shot_lab() -> void:
+	_scene_start()
+	var lab := _build_lab()
+	world.set_meta("lab", lab)
+	var boy := _boy(Vector2(70.0, GROUND), true)
+	Art.add_aura(boy, 0.5)
+	world.set_meta("boy", boy)
+	await _fade_to(0.0, 0.8)
+	await _say("Behind its authoritarian rule, the government secretly captures Shadow-Bound individuals.")
+	await _say("It drains their powers...")
+	await _say("...and uses them to create powerful clones for human warfare.")
+	_shake(3.0, 0.3)
+	await _wait(0.4)
+
+func _shot_rebellion() -> void:
+	# Continues in the lab. No scene reset.
+	var lab := world.get_meta("lab") as Dictionary
+	var boy := world.get_meta("boy") as Node2D
+	var tubes := lab["tubes"] as Array
+	var captives := lab["captives"] as Array
