@@ -9,6 +9,10 @@ extends Control
 
 const SETTINGS_PATH := "user://shadowman_settings.cfg"
 const DEFAULT_BACKGROUND_PATH := "res://assets/menu/shadowman_menu_bg.png"
+const CUTSCENE_SCENE_PATH := "res://cutscene/cutscene.tscn"
+const CUTSCENE_PROGRESS_PATH := "user://settings.cfg"
+const CUTSCENE_PROGRESS_SECTION := "progress"
+const CUTSCENE_SEEN_KEY := "cutscene_seen"
 
 @onready var background: TextureRect = $Background
 @onready var background_fx: Control = $BackgroundEffects
@@ -37,6 +41,9 @@ var _elapsed := 0.0
 var _parallax := Vector2.ZERO
 var _background_base_position := Vector2.ZERO
 var _transitioning := false
+var _cutscene_seen := false
+var _skip_cutscene_toggle: CheckButton
+var _replay_cutscene_button: Button
 var _button_tweens: Dictionary = {}
 var _button_arrows: Dictionary = {}
 var _settings := {
@@ -67,6 +74,8 @@ func _ready() -> void:
 	tagline.text = "DELIVER THROUGH THE DARK"
 	$MainUI/VersionLabel.text = "CHAPTER 01  /  AFTER DARK"
 	_build_premium_overlay()
+	_load_cutscene_progress()
+	_create_cutscene_controls()
 	_setup_visual_style()
 	_setup_how_to_text()
 	_load_settings()
@@ -130,7 +139,7 @@ func _setup_visual_style() -> void:
 	$MainUI/VersionLabel.add_theme_color_override("font_color", Color(0.65, 0.75, 0.88, 0.65))
 	menu_buttons.add_theme_constant_override("separation", 10)
 
-	for button in [play_button, how_to_button, settings_button, quit_button, close_how_to_button, back_button]:
+	for button in [play_button, how_to_button, settings_button, quit_button, _replay_cutscene_button, close_how_to_button, back_button]:
 		_style_button(button)
 
 	_style_panel(how_to_panel)
@@ -273,6 +282,7 @@ func _connect_controls() -> void:
 	how_to_button.pressed.connect(_on_how_to_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
+	_replay_cutscene_button.pressed.connect(_on_replay_cutscene_pressed)
 	close_how_to_button.pressed.connect(_on_close_how_to_pressed)
 	back_button.pressed.connect(_on_back_pressed)
 	master_slider.value_changed.connect(_on_volume_changed)
@@ -285,19 +295,68 @@ func _on_play_pressed() -> void:
 	if _transitioning or SceneTransition.is_transitioning:
 		return
 
+	var target_scene := CUTSCENE_SCENE_PATH
+	if _cutscene_seen and _skip_cutscene_toggle.button_pressed:
+		target_scene = game_scene_path
+
+	await _transition_from_menu(target_scene)
+
+
+func _on_replay_cutscene_pressed() -> void:
+	if _transitioning or SceneTransition.is_transitioning:
+		return
+	# Replay always launches the intro, even if Skip cutscene is checked.
+	await _transition_from_menu(CUTSCENE_SCENE_PATH)
+
+
+func _transition_from_menu(scene_path: String) -> void:
+	if _transitioning or SceneTransition.is_transitioning:
+		return
+
 	_transitioning = true
-	# Prevent repeated clicks while the cinematic transition is running.
 	for child in menu_buttons.get_children():
-		if child is Button:
+		if child is BaseButton:
 			child.disabled = true
 
 	await SceneTransition.transition_to_scene(
-		game_scene_path,
+		scene_path,
 		background,
 		$MainUI,
 		Vector2(0.24, 0.66),
 		1.24
 	)
+
+
+func _load_cutscene_progress() -> void:
+	var config := ConfigFile.new()
+	var error: Error = config.load(CUTSCENE_PROGRESS_PATH)
+	if error == OK:
+		_cutscene_seen = bool(config.get_value(
+			CUTSCENE_PROGRESS_SECTION,
+			CUTSCENE_SEEN_KEY,
+			false
+		))
+	elif error != ERR_FILE_NOT_FOUND:
+		push_warning("Could not read cutscene progress; the intro will play by default.")
+
+
+func _create_cutscene_controls() -> void:
+	_replay_cutscene_button = Button.new()
+	_replay_cutscene_button.name = "ReplayCutsceneButton"
+	_replay_cutscene_button.text = "REPLAY INTRO"
+	_replay_cutscene_button.tooltip_text = "Replay the opening cutscene"
+	menu_buttons.add_child(_replay_cutscene_button)
+
+	_skip_cutscene_toggle = CheckButton.new()
+	_skip_cutscene_toggle.name = "SkipCutsceneToggle"
+	_skip_cutscene_toggle.text = "Skip cutscene"
+	_skip_cutscene_toggle.tooltip_text = "Available after you have viewed or skipped the intro once."
+	_skip_cutscene_toggle.custom_minimum_size = Vector2(0.0, 28.0)
+	_skip_cutscene_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_skip_cutscene_toggle.add_theme_font_size_override("font_size", 12)
+	_skip_cutscene_toggle.disabled = not _cutscene_seen
+	_skip_cutscene_toggle.button_pressed = false
+	menu_buttons.add_child(_skip_cutscene_toggle)
 
 func _on_how_to_pressed() -> void:
 	_play_sfx(click_sound)
