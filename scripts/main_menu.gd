@@ -1,5 +1,5 @@
 extends Control
-## Main menu for Shadowman. The background artwork and sound files are optional exports.
+## SHADOW DELIVERY premium menu. Existing settings, sound hooks and transitions are retained.
 
 @export var background_art: Texture2D
 @export_file("*.tscn") var game_scene_path: String = "res://level_1.tscn"
@@ -9,6 +9,10 @@ extends Control
 
 const SETTINGS_PATH := "user://shadowman_settings.cfg"
 const DEFAULT_BACKGROUND_PATH := "res://assets/menu/shadowman_menu_bg.png"
+const CUTSCENE_SCENE_PATH := "res://cutscene/cutscene.tscn"
+const CUTSCENE_PROGRESS_PATH := "user://settings.cfg"
+const CUTSCENE_PROGRESS_SECTION := "progress"
+const CUTSCENE_SEEN_KEY := "cutscene_seen"
 
 @onready var background: TextureRect = $Background
 @onready var background_fx: Control = $BackgroundEffects
@@ -37,6 +41,9 @@ var _elapsed := 0.0
 var _parallax := Vector2.ZERO
 var _background_base_position := Vector2.ZERO
 var _transitioning := false
+var _cutscene_seen := false
+var _skip_cutscene_toggle: CheckButton
+var _replay_cutscene_button: Button
 var _button_tweens: Dictionary = {}
 var _button_arrows: Dictionary = {}
 var _settings := {
@@ -62,6 +69,13 @@ func _ready() -> void:
 	background_fx.set("has_background_art", background_art != null)
 	_background_base_position = background.position
 
+	title_label.text = "SHADOW DELIVERY"
+	title_glow.text = "SHADOW DELIVERY"
+	tagline.text = "DELIVER THROUGH THE DARK"
+	$MainUI/VersionLabel.text = "CHAPTER 01  /  AFTER DARK"
+	_build_premium_overlay()
+	_load_cutscene_progress()
+	_create_cutscene_controls()
 	_setup_visual_style()
 	_setup_how_to_text()
 	_load_settings()
@@ -84,32 +98,48 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	var mouse_target := (get_local_mouse_position() - size * 0.5) * 0.009
-	_parallax = _parallax.lerp(mouse_target, min(delta * 1.7, 1.0))
-	background.position = _background_base_position + _parallax * 1.25
+	var mouse_target := (get_local_mouse_position() - size * 0.5) * 0.004
+	_parallax = _parallax.lerp(mouse_target, minf(delta * 1.2, 1.0))
+	background.position = _background_base_position + _parallax
 
-	title_glow.modulate.a = 0.18 + (sin(_elapsed * 1.35) + 1.0) * 0.05
-	title_label.modulate.a = 0.94 + sin(_elapsed * 1.7) * 0.035
+	# Very slight title breathing; avoid a pulsing/neon-sign effect.
+	title_glow.modulate.a = 0.055 + (sin(_elapsed * 0.55) + 1.0) * 0.012
+	title_label.modulate.a = 0.985 + sin(_elapsed * 0.7) * 0.01
+
+
+func _build_premium_overlay() -> void:
+	if get_node_or_null("PremiumOverlay") != null:
+		return
+	var overlay := Control.new()
+	overlay.name = "PremiumOverlay"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.set_script(load("res://scripts/premium_overlay.gd"))
+	overlay.set("mode", "menu")
+	overlay.set("accent_color", Color("#87aeb8"))
+	add_child(overlay)
+	# Keep decorative lines behind the title, buttons and panels.
+	move_child(overlay, $MainUI.get_index())
 
 
 func _setup_visual_style() -> void:
-	title_label.add_theme_font_size_override("font_size", 62)
-	title_label.add_theme_color_override("font_color", Color("#f0f5ff"))
-	title_label.add_theme_color_override("font_outline_color", Color(0.30, 0.83, 1.0, 0.95))
-	title_label.add_theme_constant_override("outline_size", 2)
+	title_label.add_theme_font_size_override("font_size", 43)
+	title_label.add_theme_color_override("font_color", Color("#e2e9ec"))
+	title_label.add_theme_color_override("font_outline_color", Color(0.11, 0.17, 0.22, 0.90))
+	title_label.add_theme_constant_override("outline_size", 1)
 
-	title_glow.add_theme_font_size_override("font_size", 66)
-	title_glow.add_theme_color_override("font_color", Color(0.31, 0.77, 1.0, 0.22))
-	title_glow.add_theme_color_override("font_outline_color", Color(0.19, 0.53, 0.94, 0.16))
-	title_glow.add_theme_constant_override("outline_size", 8)
+	title_glow.add_theme_font_size_override("font_size", 45)
+	title_glow.add_theme_color_override("font_color", Color(0.45, 0.67, 0.73, 0.075))
+	title_glow.add_theme_color_override("font_outline_color", Color(0.19, 0.32, 0.38, 0.04))
+	title_glow.add_theme_constant_override("outline_size", 4)
 
-	tagline.add_theme_font_size_override("font_size", 14)
-	tagline.add_theme_color_override("font_color", Color("#bccbe1"))
+	tagline.add_theme_font_size_override("font_size", 13)
+	tagline.add_theme_color_override("font_color", Color("#a6b4bc"))
 	$MainUI/VersionLabel.add_theme_font_size_override("font_size", 10)
 	$MainUI/VersionLabel.add_theme_color_override("font_color", Color(0.65, 0.75, 0.88, 0.65))
 	menu_buttons.add_theme_constant_override("separation", 10)
 
-	for button in [play_button, how_to_button, settings_button, quit_button, close_how_to_button, back_button]:
+	for button in [play_button, how_to_button, settings_button, quit_button, _replay_cutscene_button, close_how_to_button, back_button]:
 		_style_button(button)
 
 	_style_panel(how_to_panel)
@@ -140,34 +170,43 @@ func _setup_visual_style() -> void:
 
 
 func _style_button(button: Button) -> void:
-	button.custom_minimum_size = Vector2(0.0, 48.0)
+	button.custom_minimum_size = Vector2(0.0, 52.0 if button == play_button else 44.0)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.focus_mode = Control.FOCUS_ALL
-	button.add_theme_font_size_override("font_size", 16)
-	button.add_theme_color_override("font_color", Color("#d8e6f6"))
-	button.add_theme_color_override("font_hover_color", Color("#b9f3ff"))
+	button.add_theme_font_size_override("font_size", 16 if button == play_button else 14)
+	button.add_theme_color_override("font_color", Color("#d7e0e5"))
+	button.add_theme_color_override("font_hover_color", Color("#f0f4f5"))
 	button.add_theme_color_override("font_pressed_color", Color("#ffffff"))
-	button.add_theme_color_override("font_focus_color", Color("#eafaff"))
+	button.add_theme_color_override("font_focus_color", Color("#eef4f5"))
 
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.018, 0.03, 0.075, 0.64)
-	normal.border_color = Color(0.34, 0.54, 0.72, 0.70)
+	normal.bg_color = Color(0.025, 0.039, 0.060, 0.88)
+	normal.border_color = Color(0.26, 0.34, 0.40, 0.68)
 	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(4)
-	normal.content_margin_left = 22.0
-	normal.content_margin_right = 22.0
+	normal.border_width_left = 2
+	normal.set_corner_radius_all(3)
+	normal.content_margin_left = 26.0
+	normal.content_margin_right = 18.0
 	normal.content_margin_top = 10.0
 	normal.content_margin_bottom = 10.0
 
+	if button == play_button:
+		normal.bg_color = Color(0.045, 0.077, 0.091, 0.95)
+		normal.border_color = Color("#6f929d")
+		normal.border_width_left = 3
+
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.025, 0.12, 0.19, 0.92)
-	hover.border_color = Color("#78e6ff")
+	hover.bg_color = Color(0.055, 0.083, 0.103, 0.97)
+	hover.border_color = Color("#88aab3")
 	hover.set_border_width_all(1)
+	hover.border_width_left = 3
 
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.045, 0.16, 0.24, 0.96)
-	pressed.border_color = Color("#c0f6ff")
+	pressed.bg_color = Color(0.075, 0.11, 0.13, 1.0)
+	pressed.border_color = Color("#b0c6cc")
+	pressed.set_border_width_all(1)
+	pressed.border_width_left = 3
 
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
@@ -175,7 +214,8 @@ func _style_button(button: Button) -> void:
 	button.add_theme_stylebox_override("focus", hover)
 	button.pivot_offset = button.size * 0.5
 	button.resized.connect(func() -> void: button.pivot_offset = button.size * 0.5)
-	# A small arrow appears and slides in on hover or keyboard focus.
+
+	# One calm accent rail anchors each button. Only the arrow animates on focus.
 	var arrow := Label.new()
 	arrow.name = "HoverArrow"
 	arrow.text = "›"
@@ -184,44 +224,57 @@ func _style_button(button: Button) -> void:
 	arrow.anchor_right = 0.0
 	arrow.anchor_top = 0.5
 	arrow.anchor_bottom = 0.5
-	arrow.offset_left = 8.0
-	arrow.offset_right = 34.0
-	arrow.offset_top = -13.0
-	arrow.offset_bottom = 13.0
-	arrow.add_theme_font_size_override("font_size", 24)
-	arrow.add_theme_color_override("font_color", Color("#8be9ff"))
+	arrow.offset_left = 7.0
+	arrow.offset_right = 29.0
+	arrow.offset_top = -12.0
+	arrow.offset_bottom = 12.0
+	arrow.add_theme_font_size_override("font_size", 20)
+	arrow.add_theme_color_override("font_color", Color("#a0bbc2"))
 	arrow.modulate.a = 0.0
 	button.add_child(arrow)
 	_button_arrows[button] = arrow
+
+	var rail := ColorRect.new()
+	rail.name = "AccentRail"
+	rail.anchor_left = 0.0
+	rail.anchor_right = 0.0
+	rail.anchor_top = 0.24
+	rail.anchor_bottom = 0.76
+	rail.offset_left = 7.0
+	rail.offset_right = 9.0
+	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail.color = Color("#668c96") if button == play_button else Color(0.40, 0.55, 0.60, 0.55)
+	button.add_child(rail)
 
 	button.mouse_entered.connect(_on_button_hover.bind(button))
 	button.focus_entered.connect(_on_button_hover.bind(button))
 	button.mouse_exited.connect(_on_button_exit.bind(button))
 	button.focus_exited.connect(_on_button_exit.bind(button))
+	button.pressed.connect(_on_any_button_pressed.bind(button))
 
 
 func _style_panel(panel: PanelContainer) -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.018, 0.028, 0.07, 0.96)
-	style.border_color = Color(0.28, 0.62, 0.82, 0.9)
+	style.bg_color = Color(0.014, 0.022, 0.035, 0.985)
+	style.border_color = Color(0.22, 0.30, 0.36, 0.82)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
-	style.shadow_size = 18
-	style.shadow_offset = Vector2(0.0, 6.0)
+	style.set_corner_radius_all(3)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
+	style.shadow_size = 10
+	style.shadow_offset = Vector2(0.0, 4.0)
 	panel.add_theme_stylebox_override("panel", style)
 
 
 func _style_slider(slider: HSlider) -> void:
 	slider.custom_minimum_size = Vector2(250.0, 28.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.modulate = Color("#9beaff")
+	slider.modulate = Color("#9bb5bd")
 
 
 func _setup_how_to_text() -> void:
 	how_to_body.bbcode_enabled = true
 	how_to_body.scroll_active = false
-	how_to_body.text = "[color=#8be9ff][b]MOVE[/b][/color]\nUse [b]W A S D[/b] or the [b]ARROW KEYS[/b] to move.\n\n[color=#8be9ff][b]SWITCH FORMS[/b][/color]\nPress [b]TAB[/b] to switch control between your body and your shadow.\n\n[color=#8be9ff][b]THE SHADOW[/b][/color]\nThe shadow can pass through certain walls and guards cannot see it.\n\n[color=#8be9ff][b]LIGHT IS DANGEROUS[/b][/color]\nLight disables the shadow. Stay out of illuminated areas when possible.\n\n[color=#8be9ff][b]SHADOW-ONLY SWITCHES[/b][/color]\nSome switches only respond to the shadow. Switch forms to solve puzzles and open the way."
+	how_to_body.text = "[color=#8bb5bf][b]MOVE[/b][/color]\nUse [b]W A S D[/b] or the [b]ARROW KEYS[/b] to move.\n\n[color=#8bb5bf][b]SHADOW FORM  /  TAB[/b][/color]\nSeparate into shadow form for a limited time. Control the shadow freely; control returns automatically when the link expires. The link then needs time to recharge.\n\n[color=#8bb5bf][b]SHADOW ATTACK  /  SPACE[/b][/color]\nAttack while in shadow form. Future enemy scenes can join the [b]enemy[/b] group and implement [b]take_damage(amount)[/b].\n\n[color=#8bb5bf][b]HEAL  /  H[/b][/color]\nRestore integrity when it is below maximum. Healing has a cooldown.\n\n[color=#8bb5bf][b]PUZZLES[/b][/color]\nUse doors, switches and the environment to find your route through the city."
 
 
 func _connect_controls() -> void:
@@ -229,6 +282,7 @@ func _connect_controls() -> void:
 	how_to_button.pressed.connect(_on_how_to_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
+	_replay_cutscene_button.pressed.connect(_on_replay_cutscene_pressed)
 	close_how_to_button.pressed.connect(_on_close_how_to_pressed)
 	back_button.pressed.connect(_on_back_pressed)
 	master_slider.value_changed.connect(_on_volume_changed)
@@ -241,19 +295,68 @@ func _on_play_pressed() -> void:
 	if _transitioning or SceneTransition.is_transitioning:
 		return
 
+	var target_scene := CUTSCENE_SCENE_PATH
+	if _cutscene_seen and _skip_cutscene_toggle.button_pressed:
+		target_scene = game_scene_path
+
+	await _transition_from_menu(target_scene)
+
+
+func _on_replay_cutscene_pressed() -> void:
+	if _transitioning or SceneTransition.is_transitioning:
+		return
+	# Replay always launches the intro, even if Skip cutscene is checked.
+	await _transition_from_menu(CUTSCENE_SCENE_PATH)
+
+
+func _transition_from_menu(scene_path: String) -> void:
+	if _transitioning or SceneTransition.is_transitioning:
+		return
+
 	_transitioning = true
-	# Prevent repeated clicks while the cinematic transition is running.
 	for child in menu_buttons.get_children():
-		if child is Button:
+		if child is BaseButton:
 			child.disabled = true
 
 	await SceneTransition.transition_to_scene(
-		game_scene_path,
+		scene_path,
 		background,
 		$MainUI,
 		Vector2(0.24, 0.66),
 		1.24
 	)
+
+
+func _load_cutscene_progress() -> void:
+	var config := ConfigFile.new()
+	var error: Error = config.load(CUTSCENE_PROGRESS_PATH)
+	if error == OK:
+		_cutscene_seen = bool(config.get_value(
+			CUTSCENE_PROGRESS_SECTION,
+			CUTSCENE_SEEN_KEY,
+			false
+		))
+	elif error != ERR_FILE_NOT_FOUND:
+		push_warning("Could not read cutscene progress; the intro will play by default.")
+
+
+func _create_cutscene_controls() -> void:
+	_replay_cutscene_button = Button.new()
+	_replay_cutscene_button.name = "ReplayCutsceneButton"
+	_replay_cutscene_button.text = "REPLAY INTRO"
+	_replay_cutscene_button.tooltip_text = "Replay the opening cutscene"
+	menu_buttons.add_child(_replay_cutscene_button)
+
+	_skip_cutscene_toggle = CheckButton.new()
+	_skip_cutscene_toggle.name = "SkipCutsceneToggle"
+	_skip_cutscene_toggle.text = "Skip cutscene"
+	_skip_cutscene_toggle.tooltip_text = "Available after you have viewed or skipped the intro once."
+	_skip_cutscene_toggle.custom_minimum_size = Vector2(0.0, 28.0)
+	_skip_cutscene_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_skip_cutscene_toggle.add_theme_font_size_override("font_size", 12)
+	_skip_cutscene_toggle.disabled = not _cutscene_seen
+	_skip_cutscene_toggle.button_pressed = false
+	menu_buttons.add_child(_skip_cutscene_toggle)
 
 func _on_how_to_pressed() -> void:
 	_play_sfx(click_sound)
@@ -321,7 +424,7 @@ func _hide_panel(panel: Control) -> void:
 
 
 func _on_button_hover(button: Button) -> void:
-	_tween_button(button, Vector2(1.025, 1.025), 0.14)
+	_tween_button(button, Vector2(1.012, 1.012), 0.12)
 	_animate_arrow(button, true)
 	_play_sfx(hover_sound)
 
@@ -336,7 +439,7 @@ func _animate_arrow(button: Button, show_arrow: bool) -> void:
 		return
 	var arrow: Label = _button_arrows[button]
 	var tween := create_tween().set_parallel(true)
-	tween.tween_property(arrow, "modulate:a", 1.0 if show_arrow else 0.0, 0.12)
+	tween.tween_property(arrow, "modulate:a", 0.8 if show_arrow else 0.0, 0.12)
 	tween.tween_property(arrow, "offset_left", 15.0 if show_arrow else 8.0, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
@@ -355,6 +458,13 @@ func _tween_button(button: Control, target_scale: Vector2, duration: float) -> v
 	var tween := create_tween()
 	_button_tweens[button] = tween
 	tween.tween_property(button, "scale", target_scale, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _on_any_button_pressed(button: Button) -> void:
+	_tween_button(button, Vector2(0.96, 0.96), 0.06)
+	await get_tree().create_timer(0.06).timeout
+	if is_instance_valid(button):
+		_tween_button(button, Vector2.ONE, 0.12)
 
 
 func _play_sfx(stream: AudioStream) -> void:
