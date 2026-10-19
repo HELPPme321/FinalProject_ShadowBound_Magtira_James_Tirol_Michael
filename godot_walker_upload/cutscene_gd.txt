@@ -198,3 +198,103 @@ func _shake(amount: float, time: float) -> void:
 func _flash(color: Color, t: float) -> void:
 	flash.color = color
 	var tw := create_tween()
+	tw.tween_property(flash, "color:a", 0.0, t)
+
+func _dim_to(a: float, t: float) -> Tween:
+	var tw := create_tween()
+	tw.tween_property(dim, "color:a", a, t)
+	return tw
+
+func _title_card(text: String, size: int, color: Color, hold_time: float) -> void:
+	var l := Label.new()
+	l.text = text
+	l.position = Vector2(0, 110)
+	l.size = Vector2(W, 80)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 10)
+	l.pivot_offset = Vector2(W / 2.0, 40)
+	l.modulate.a = 0.0
+	l.scale = Vector2(1.5, 1.5)
+	title_layer.add_child(l)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(l, "modulate:a", 1.0, 0.4)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.4)
+	await tw.finished
+	await _wait(hold_time)
+	var out := create_tween()
+	out.tween_property(l, "modulate:a", 0.0, 0.5)
+	await out.finished
+	l.queue_free()
+
+# ---------------------------------------------------------------- actors
+
+func _boy(pos: Vector2, right: bool) -> Node2D:
+	var b := ACTOR.instantiate() as Node2D
+	b.position = pos
+	b.scale = Vector2(2, 2)
+	world.add_child(b)
+	_face(b, right)
+	return b
+
+func _sprites(b: Node2D) -> Array:
+	var out: Array = [b.get_node("Sprite")]
+	var aura := b.get_node_or_null("Aura")
+	if aura:
+		out.append(aura.get_node("Sprite"))
+	return out
+
+func _face(b: Node2D, right: bool) -> void:
+	# The art faces left. flip_h turns him to face right.
+	for s in _sprites(b):
+		(s as AnimatedSprite2D).flip_h = right
+
+func _anim(b: Node2D, anim: String, speed: float = 1.0) -> void:
+	for s in _sprites(b):
+		(s as AnimatedSprite2D).play(anim)
+		(s as AnimatedSprite2D).speed_scale = speed
+
+func _parcel(parent: Node2D, pos: Vector2) -> Node2D:
+	var p := Node2D.new()
+	p.position = pos
+	parent.add_child(p)
+	Art.rect(p, Vector2(-7, -6), Vector2(14, 12), Color("8a6a3a"))
+	Art.rect(p, Vector2(-1, -6), Vector2(2, 12), Color("c9a86a"))
+	return p
+
+func _flinch(b: Node2D) -> void:
+	var spr := b.get_node("Sprite") as AnimatedSprite2D
+	spr.self_modulate = Color(1.0, 0.35, 0.35)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(spr, "self_modulate", Color.WHITE, 0.25)
+	tw.tween_property(b, "position:x", b.position.x, 0.25).from(b.position.x + randf_range(-5.0, 5.0))
+
+func _thug(x: float, right: bool, hood: bool) -> Node2D:
+	var t := Art.person(world, Color(0.015, 0.015, 0.03), 2.0, hood, Color(0.9, 0.9, 1.0), Color(0, 0, 0, 0))
+	t.position = Vector2(x, GROUND)
+	Art.face(t, right)
+	return t
+
+# Lamp post with soft light.
+func _lamp(x: float, top: float) -> void:
+	Art.rect(world, Vector2(x, top), Vector2(4, GROUND - top), Color("05060b"))
+	Art.rect(world, Vector2(x - 8, top - 4), Vector2(20, 6), Color("05060b"))
+	Art.glow(world, Vector2(x + 2, top + 8), Vector2(46, 36), Color(1.0, 0.8, 0.4, 0.10))
+
+# Red sky city. Returns the red layer so its alpha can be animated.
+func _red_city(red_alpha: float) -> Node2D:
+	Art.gradient(world, Color("070916"), Color("1a2040"))
+	var red := Node2D.new()
+	world.add_child(red)
+	Art.gradient(red, Color("2a0508"), Color("a01220"))
+	Art.glow(red, Vector2(470, 120), Vector2(120, 120), Color(1.0, 0.1, 0.1, 0.25))
+	Art.ellipse(red, Vector2(470, 120), Vector2(44, 44), Color("d0202e"))
+	red.modulate.a = red_alpha
+	Art.city(world, 31, 262.0, 70.0, 190.0, Color("0b0610"), Color(0, 0, 0, 0), -20.0, 660.0, 200.0)
+	Art.city(world, 33, 280.0, 40.0, 110.0, Color("07040a"), Color("ff7a3c"), -20.0, 660.0, 200.0)
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 80), Color("060409"))
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 4), Color("160a14"))
+	return red
