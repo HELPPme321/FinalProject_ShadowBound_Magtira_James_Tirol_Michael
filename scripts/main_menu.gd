@@ -9,7 +9,7 @@ extends Control
 
 const SETTINGS_PATH := "user://shadowman_settings.cfg"
 const DEFAULT_BACKGROUND_PATH := "res://assets/menu/shadowman_menu_bg.png"
-const CUTSCENE_SCENE_PATH := "res://cutscene.tscn"
+const CUTSCENE_SCENE_PATH := "res://cutscene_wrapper.tscn"
 const CUTSCENE_PROGRESS_PATH := "user://settings.cfg"
 const CUTSCENE_PROGRESS_SECTION := "progress"
 const CUTSCENE_SEEN_KEY := "cutscene_seen"
@@ -137,6 +137,8 @@ func _setup_visual_style() -> void:
 	$MainUI/VersionLabel.add_theme_font_size_override("font_size", 10)
 	$MainUI/VersionLabel.add_theme_color_override("font_color", Color(0.65, 0.75, 0.88, 0.65))
 	menu_buttons.add_theme_constant_override("separation", 10)
+	skip_cutscene_toggle.add_theme_font_size_override("font_size", 11)
+	skip_cutscene_toggle.add_theme_color_override("font_color", Color("#a6b4bc"))
 
 	for button in [play_button, replay_cutscene_button, how_to_button, settings_button, quit_button, close_how_to_button, back_button]:
 		_style_button(button)
