@@ -697,3 +697,68 @@ func _shot_rebellion() -> void:
 	var boy := world.get_meta("boy") as Node2D
 	var tubes := lab["tubes"] as Array
 	var captives := lab["captives"] as Array
+	await _say("After uncovering the conspiracy, he rebels against the regime.")
+	var alarm := Art.rect(world, Vector2.ZERO, Vector2(W, H), Color(1, 0, 0, 0))
+	var at := create_tween().set_loops()
+	at.tween_property(alarm, "color:a", 0.18, 0.3)
+	at.tween_property(alarm, "color:a", 0.0, 0.3)
+
+	_anim(boy, "walk", 1.6)
+	var run := create_tween()
+	run.tween_property(boy, "position:x", 330.0, 2.6)
+	# free each captive as he passes
+	for i in 4:
+		var tube := tubes[i] as ColorRect
+		var cap := captives[i] as Node2D
+		await _wait(0.55)
+		_break_tube(tube)
+		_shake(5.0, 0.3)
+		Art.face(cap, false)
+		Art.run_cycle(cap, 0.14)
+		create_tween().tween_property(cap, "position:x", -80.0, 1.8)
+		if i == 0:
+			_say_now("He frees the captured Shadow-Bound...")
+	await _join(run)
+	_anim(boy, "idle")
+	await _hold(1.2)
+	await _say("...and destroys the secret laboratories.")
+	for i in 5:
+		_boom(Vector2(randf_range(120.0, 600.0), randf_range(120.0, 270.0)))
+		await _wait(0.35)
+	_flash(Color(1.0, 0.9, 0.7, 1.0), 1.2)
+	await _fade_to(1.0, 1.0)
+
+func _break_tube(glass: ColorRect) -> void:
+	glass.visible = false
+	_flash(Color(0.7, 1.0, 1.0, 0.5), 0.3)
+	for i in 10:
+		var sh := Art.rect(world, glass.position + Vector2(randf_range(0, 40), randf_range(20, 160)), Vector2(3, 3), Color(0.7, 1.0, 1.0, 0.9))
+		var tw := sh.create_tween().set_parallel(true)
+		tw.tween_property(sh, "position:y", sh.position.y + randf_range(30.0, 90.0), 0.7)
+		tw.tween_property(sh, "modulate:a", 0.0, 0.7)
+		tw.chain().tween_callback(sh.queue_free)
+
+func _boom(pos: Vector2) -> void:
+	var e := Art.ellipse(world, pos, Vector2(10, 10), Color(1.0, 0.6, 0.2, 0.9))
+	var core := Art.ellipse(world, pos, Vector2(6, 6), Color(1.0, 0.95, 0.8, 1.0))
+	e.material = Art.additive()
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(e, "scale", Vector2(7, 7), 0.5)
+	tw.tween_property(e, "modulate:a", 0.0, 0.5)
+	tw.tween_property(core, "scale", Vector2(5, 5), 0.3)
+	tw.tween_property(core, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(e.queue_free)
+	tw.chain().tween_callback(core.queue_free)
+	_shake(8.0, 0.35)
+	_flash(Color(1.0, 0.7, 0.3, 0.45), 0.3)
+
+func _shot_title() -> void:
+	_scene_start()
+	_red_city(1.0)
+	var boy := _boy(Vector2(380.0, GROUND), false)
+	Art.add_aura(boy, 0.6)
+	_anim(boy, "idle")
+	await _fade_to(0.0, 1.2)
+	await _title_card("SHADOW DELIVERY", 46, Color(0.9, 0.85, 1.0), 2.2)
+	await _say("An ordinary delivery boy. A rebel against the regime.")
+	await _fade_to(1.0, 1.0)
