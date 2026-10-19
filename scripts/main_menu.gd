@@ -9,6 +9,10 @@ extends Control
 
 const SETTINGS_PATH := "user://shadowman_settings.cfg"
 const DEFAULT_BACKGROUND_PATH := "res://assets/menu/shadowman_menu_bg.png"
+const CUTSCENE_SCENE_PATH := "res://cutscene.tscn"
+const CUTSCENE_PROGRESS_PATH := "user://settings.cfg"
+const CUTSCENE_PROGRESS_SECTION := "progress"
+const CUTSCENE_SEEN_KEY := "cutscene_seen"
 
 @onready var background: TextureRect = $Background
 @onready var background_fx: Control = $BackgroundEffects
@@ -20,6 +24,8 @@ const DEFAULT_BACKGROUND_PATH := "res://assets/menu/shadowman_menu_bg.png"
 @onready var how_to_button: Button = $MainUI/MenuButtons/HowToButton
 @onready var settings_button: Button = $MainUI/MenuButtons/SettingsButton
 @onready var quit_button: Button = $MainUI/MenuButtons/QuitButton
+@onready var replay_cutscene_button: Button = $MainUI/MenuButtons/ReplayCutsceneButton
+@onready var skip_cutscene_toggle: CheckButton = $MainUI/SkipCutsceneToggle
 @onready var how_to_panel: PanelContainer = $Panels/HowToPanel
 @onready var settings_panel: PanelContainer = $Panels/SettingsPanel
 @onready var how_to_body: RichTextLabel = $Panels/HowToPanel/HowToMargin/HowToContent/HowToBody
@@ -37,6 +43,7 @@ var _elapsed := 0.0
 var _parallax := Vector2.ZERO
 var _background_base_position := Vector2.ZERO
 var _transitioning := false
+var _cutscene_seen := false
 var _button_tweens: Dictionary = {}
 var _button_arrows: Dictionary = {}
 var _settings := {
@@ -70,6 +77,7 @@ func _ready() -> void:
 	_setup_visual_style()
 	_setup_how_to_text()
 	_load_settings()
+	_load_cutscene_progress()
 	_apply_settings()
 	_connect_controls()
 	play_button.grab_focus()
@@ -130,7 +138,7 @@ func _setup_visual_style() -> void:
 	$MainUI/VersionLabel.add_theme_color_override("font_color", Color(0.65, 0.75, 0.88, 0.65))
 	menu_buttons.add_theme_constant_override("separation", 10)
 
-	for button in [play_button, how_to_button, settings_button, quit_button, close_how_to_button, back_button]:
+	for button in [play_button, replay_cutscene_button, how_to_button, settings_button, quit_button, close_how_to_button, back_button]:
 		_style_button(button)
 
 	_style_panel(how_to_panel)
@@ -270,6 +278,7 @@ func _setup_how_to_text() -> void:
 
 func _connect_controls() -> void:
 	play_button.pressed.connect(_on_play_pressed)
+	replay_cutscene_button.pressed.connect(_on_replay_cutscene_pressed)
 	how_to_button.pressed.connect(_on_how_to_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
@@ -285,19 +294,59 @@ func _on_play_pressed() -> void:
 	if _transitioning or SceneTransition.is_transitioning:
 		return
 
-	_transitioning = true
-	# Prevent repeated clicks while the cinematic transition is running.
-	for child in menu_buttons.get_children():
-		if child is Button:
-			child.disabled = true
+	var target_scene := CUTSCENE_SCENE_PATH
+	if _cutscene_seen and skip_cutscene_toggle.button_pressed:
+		target_scene = game_scene_path
 
+	_transitioning = true
+	_set_menu_actions_disabled(true)
 	await SceneTransition.transition_to_scene(
-		game_scene_path,
+		target_scene,
 		background,
 		$MainUI,
 		Vector2(0.24, 0.66),
 		1.24
 	)
+
+
+func _on_replay_cutscene_pressed() -> void:
+	if _transitioning or SceneTransition.is_transitioning:
+		return
+
+	_transitioning = true
+	_set_menu_actions_disabled(true)
+	await SceneTransition.transition_to_scene(
+		CUTSCENE_SCENE_PATH,
+		background,
+		$MainUI,
+		Vector2(0.24, 0.66),
+		1.24
+	)
+
+
+func _set_menu_actions_disabled(value: bool) -> void:
+	for child in menu_buttons.get_children():
+		if child is Button:
+			child.disabled = value
+	skip_cutscene_toggle.disabled = value or not _cutscene_seen
+
+
+func _load_cutscene_progress() -> void:
+	var config := ConfigFile.new()
+	var error := config.load(CUTSCENE_PROGRESS_PATH)
+	if error == OK:
+		_cutscene_seen = bool(config.get_value(
+			CUTSCENE_PROGRESS_SECTION,
+			CUTSCENE_SEEN_KEY,
+			false
+		))
+	elif error != ERR_FILE_NOT_FOUND:
+		push_warning("Could not read cutscene progress; the intro will play by default.")
+
+	skip_cutscene_toggle.button_pressed = false
+	skip_cutscene_toggle.disabled = not _cutscene_seen
+	replay_cutscene_button.disabled = false
+
 
 func _on_how_to_pressed() -> void:
 	_play_sfx(click_sound)
@@ -487,6 +536,15 @@ func _ensure_audio_bus(bus_name: String) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo:
+			if key_event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+				if not how_to_panel.visible and not settings_panel.visible and not _transitioning:
+					_on_play_pressed()
+					get_viewport().set_input_as_handled()
+					return
+
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	if how_to_panel.visible:
