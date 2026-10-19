@@ -598,3 +598,53 @@ func _shot_government() -> void:
 	while gx <= 506.0:
 		Art.rect(world, Vector2(gx, 64), Vector2(1, 192), Color(0.1, 0.5, 0.55, 0.28))
 		gx += 20.0
+	var gy := 64.0
+	while gy <= 256.0:
+		Art.rect(world, Vector2(134, gy), Vector2(372, 1), Color(0.1, 0.5, 0.55, 0.28))
+		gy += 20.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 26:
+		Art.rect(world, Vector2(140.0 + rng.randf_range(0, 340), 70.0 + rng.randf_range(0, 170)), Vector2(rng.randf_range(10, 30), rng.randf_range(8, 22)), Color(0.1, 0.3, 0.34, 0.8))
+	# eye emblem
+	Art.ellipse(world, Vector2(320, 40), Vector2(26, 11), Color("a01a24"))
+	Art.ellipse(world, Vector2(320, 40), Vector2(7, 7), Color("050608"))
+	# blip
+	var blip := Art.ellipse(world, Vector2(360, 160), Vector2(5, 5), Color("ff2a3a"))
+	var bt := create_tween().set_loops()
+	bt.tween_property(blip, "scale", Vector2(1.8, 1.8), 0.4)
+	bt.tween_property(blip, "scale", Vector2.ONE, 0.4)
+	var lbl := Label.new()
+	lbl.text = "SIGNAL DETECTED"
+	lbl.position = Vector2(236, 80)
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color("ff3b4a"))
+	world.add_child(lbl)
+	var lt := create_tween().set_loops()
+	lt.tween_property(lbl, "modulate:a", 0.2, 0.35)
+	lt.tween_property(lbl, "modulate:a", 1.0, 0.35)
+	# officers watching
+	var o1 := Art.person(world, Color(0.01, 0.015, 0.02), 2.0, false, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
+	o1.position = Vector2(70.0, GROUND)
+	var o2 := Art.person(world, Color(0.01, 0.015, 0.02), 2.0, false, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
+	o2.position = Vector2(570.0, GROUND)
+	Art.face(o2, false)
+	# red alert wash
+	var alert := Art.rect(world, Vector2.ZERO, Vector2(W, H), Color(1, 0, 0, 0))
+	var at := create_tween().set_loops()
+	at.tween_property(alert, "color:a", 0.2, 0.4)
+	at.tween_property(alert, "color:a", 0.0, 0.4)
+
+	await _fade_to(0.0, 0.8)
+	await _say("The government detects the phenomenon... and hunts him down.")
+	_shake(3.0, 0.4)
+	await _fade_to(1.0, 0.8)
+
+func _build_lab() -> Dictionary:
+	Art.gradient(world, Color("02070a"), Color("04141a"))
+	Art.rect(world, Vector2(0, 40), Vector2(W, 6), Color("0c1a20"))
+	Art.rect(world, Vector2(0, 52), Vector2(W, 3), Color("0c1a20"))
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 80), Color("060d11"))
+	# central machine
+	Art.rect(world, Vector2(350, 70), Vector2(54, 222), Color("0b161b"))
+	Art.glow(world, Vector2(377, 120), Vector2(34, 34), Color(0.6, 0.2, 1.0, 0.25))
