@@ -273,7 +273,7 @@ func _flinch(b: Node2D) -> void:
 	tw.tween_property(b, "position:x", b.position.x, 0.25).from(b.position.x + randf_range(-5.0, 5.0))
 
 func _thug(x: float, right: bool, hood: bool) -> Node2D:
-	var t := Art.person(world, Color(0.015, 0.015, 0.03), 2.0, hood, Color(0.9, 0.9, 1.0), Color(0, 0, 0, 0))
+	var t: Node2D = Art.person(world, Color(0.015, 0.015, 0.03), 2.0, hood, Color(0.9, 0.9, 1.0), Color(0, 0, 0, 0)) as Node2D
 	t.position = Vector2(x, GROUND)
 	Art.face(t, right)
 	return t
@@ -318,7 +318,7 @@ func _shot_bedroom() -> void:
 	# nightstand + alarm clock
 	Art.rect(world, Vector2(270, 262), Vector2(44, 30), Color("171a26"))
 	Art.rect(world, Vector2(282, 248), Vector2(20, 14), Color("0a0b10"))
-	var digits := Art.rect(world, Vector2(286, 252), Vector2(12, 5), Color("ff3b30"))
+	var digits: ColorRect = Art.rect(world, Vector2(286, 252), Vector2(12, 5), Color("ff3b30")) as ColorRect
 	var blink := create_tween().set_loops()
 	blink.tween_property(digits, "modulate:a", 0.2, 0.5)
 	blink.tween_property(digits, "modulate:a", 1.0, 0.5)
@@ -360,8 +360,8 @@ func _shot_street() -> void:
 	await _join(w)
 	_anim(boy, "idle")
 
-	var t1 := Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
-	var t2 := Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
+	var t1: Node2D = Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
+	var t2: Node2D = Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
 	t1.position = Vector2(-120.0, GROUND)
 	t2.position = Vector2(-200.0, GROUND)
 	Art.run_cycle(t1, 0.16)
@@ -412,8 +412,8 @@ func _shot_alley() -> void:
 
 	var boy := _boy(Vector2(-60.0, GROUND), true)
 	_anim(boy, "walk", 1.8)
-	var t1 := Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
-	var t2 := Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
+	var t1: Node2D = Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
+	var t2: Node2D = Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
 	t1.position = Vector2(-150.0, GROUND)
 	t2.position = Vector2(-230.0, GROUND)
 	Art.run_cycle(t1, 0.15)
@@ -476,7 +476,7 @@ func _hit(boy: Node2D, att: Node2D) -> void:
 	_flinch(boy)
 	_shake(4.0, 0.2)
 	_flash(Color(1, 1, 1, 0.25), 0.15)
-	var sp := Art.star(world, Vector2(boy.position.x - dir * 24.0, GROUND - randf_range(40.0, 120.0)), 12.0, Color(1.0, 0.95, 0.8))
+	var sp: Polygon2D = Art.star(world, Vector2(boy.position.x - dir * 24.0, GROUND - randf_range(40.0, 120.0)), 12.0, Color(1.0, 0.95, 0.8)) as Polygon2D
 	var stw := sp.create_tween().set_parallel(true)
 	stw.tween_property(sp, "scale", Vector2(2.2, 2.2), 0.2)
 	stw.tween_property(sp, "modulate:a", 0.0, 0.2)
@@ -504,7 +504,7 @@ func _shot_awakening() -> void:
 	world.add_child(sh)
 	var sspr := sh.get_node("Sprite") as AnimatedSprite2D
 	sspr.flip_h = (boy.get_node("Sprite") as AnimatedSprite2D).flip_h
-	var smat := Art.solid_material(Color(0.0, 0.0, 0.0, 0.0), false)
+	var smat: ShaderMaterial = Art.solid_material(Color(0.0, 0.0, 0.0, 0.0), false) as ShaderMaterial
 	sspr.material = smat
 	var fade_in := create_tween()
 	fade_in.tween_method(func(v: float) -> void: smat.set_shader_parameter("tint", Color(0.0, 0.0, 0.0, v)), 0.0, 0.9, 0.8)
@@ -521,7 +521,7 @@ func _shot_awakening() -> void:
 	_shake(10.0, 0.6)
 	Art.add_aura(boy, 0.6)
 	(boy.get_node("Sprite") as AnimatedSprite2D).self_modulate = Color.WHITE
-	var rg := Art.ring(world, Vector2(boy.position.x, GROUND - 50.0), 20.0, Color(0.7, 0.4, 1.0), 6.0)
+	var rg: Line2D = Art.ring(world, Vector2(boy.position.x, GROUND - 50.0), 20.0, Color(0.7, 0.4, 1.0), 6.0) as Line2D
 	var rtw := create_tween().set_parallel(true)
 	rtw.tween_property(rg, "scale", Vector2(16, 16), 0.7)
 	rtw.tween_property(rg, "modulate:a", 0.0, 0.7)
@@ -561,7 +561,7 @@ func _strike(boy: Node2D, att: Node2D) -> void:
 func _block_spark(boy: Node2D, side: float) -> void:
 	_shake(5.0, 0.2)
 	_flash(Color(0.7, 0.4, 1.0, 0.35), 0.2)
-	var sp := Art.star(world, Vector2(boy.position.x + side * 40.0, GROUND - 90.0), 16.0, Color(0.85, 0.7, 1.0))
+	var sp: Polygon2D = Art.star(world, Vector2(boy.position.x + side * 40.0, GROUND - 90.0), 16.0, Color(0.85, 0.7, 1.0)) as Polygon2D
 	var tw := sp.create_tween().set_parallel(true)
 	tw.tween_property(sp, "scale", Vector2(2.5, 2.5), 0.25)
 	tw.tween_property(sp, "modulate:a", 0.0, 0.25)
@@ -578,7 +578,7 @@ func _shot_red_sky() -> void:
 	sky.tween_property(red, "modulate:a", 1.0, 2.5)
 	_shake(3.0, 2.5)
 	for i in 3:
-		var rg := Art.ring(world, Vector2(boy.position.x, GROUND - 50.0), 20.0, Color(1.0, 0.2, 0.25, 0.8), 4.0)
+		var rg: Line2D = Art.ring(world, Vector2(boy.position.x, GROUND - 50.0), 20.0, Color(1.0, 0.2, 0.25, 0.8), 4.0) as Line2D
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(rg, "scale", Vector2(30, 30), 1.8)
 		tw.tween_property(rg, "modulate:a", 0.0, 1.8)
@@ -610,7 +610,7 @@ func _shot_government() -> void:
 	Art.ellipse(world, Vector2(320, 40), Vector2(26, 11), Color("a01a24"))
 	Art.ellipse(world, Vector2(320, 40), Vector2(7, 7), Color("050608"))
 	# blip
-	var blip := Art.ellipse(world, Vector2(360, 160), Vector2(5, 5), Color("ff2a3a"))
+	var blip: Polygon2D = Art.ellipse(world, Vector2(360, 160), Vector2(5, 5), Color("ff2a3a")) as Polygon2D
 	var bt := create_tween().set_loops()
 	bt.tween_property(blip, "scale", Vector2(1.8, 1.8), 0.4)
 	bt.tween_property(blip, "scale", Vector2.ONE, 0.4)
@@ -624,13 +624,13 @@ func _shot_government() -> void:
 	lt.tween_property(lbl, "modulate:a", 0.2, 0.35)
 	lt.tween_property(lbl, "modulate:a", 1.0, 0.35)
 	# officers watching
-	var o1 := Art.person(world, Color(0.01, 0.015, 0.02), 2.0, false, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
+	var o1: Node2D = Art.person(world, Color(0.01, 0.015, 0.02), 2.0, false, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
 	o1.position = Vector2(70.0, GROUND)
-	var o2 := Art.person(world, Color(0.01, 0.015, 0.02), 2.0, false, Color(0, 0, 0, 0), Color(0, 0, 0, 0))
+	var o2: Node2D = Art.person(world, Color(0.01, 0.015, 0.02), 2.0, false, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
 	o2.position = Vector2(570.0, GROUND)
 	Art.face(o2, false)
 	# red alert wash
-	var alert := Art.rect(world, Vector2.ZERO, Vector2(W, H), Color(1, 0, 0, 0))
+	var alert: ColorRect = Art.rect(world, Vector2.ZERO, Vector2(W, H), Color(1, 0, 0, 0)) as ColorRect
 	var at := create_tween().set_loops()
 	at.tween_property(alert, "color:a", 0.2, 0.4)
 	at.tween_property(alert, "color:a", 0.0, 0.4)
@@ -653,15 +653,15 @@ func _build_lab() -> Dictionary:
 	for i in 4:
 		var x := 150.0 + float(i) * 52.0
 		Art.glow(world, Vector2(x + 20.0, 200), Vector2(24, 80), Color(0.5, 0.15, 0.9, 0.12))
-		var cap := Art.person(world, Color(0.02, 0.02, 0.04), 1.6, false, Color(0, 0, 0, 0), Color(0.5, 0.15, 0.9, 0.18))
+		var cap: Node2D = Art.person(world, Color(0.02, 0.02, 0.04), 1.6, false, Color(0, 0, 0, 0), Color(0.5, 0.15, 0.9, 0.18)) as Node2D
 		cap.position = Vector2(x + 20.0, GROUND - 4.0)
 		captives.append(cap)
-		var glass := Art.rect(world, Vector2(x, 110), Vector2(40, 182), Color(0.2, 0.9, 0.8, 0.14))
+		var glass: ColorRect = Art.rect(world, Vector2(x, 110), Vector2(40, 182), Color(0.2, 0.9, 0.8, 0.14)) as ColorRect
 		Art.rect(world, Vector2(x - 3, 106), Vector2(46, 6), Color("0a1418"))
 		Art.rect(world, Vector2(x - 3, 288), Vector2(46, 6), Color("0a1418"))
 		tubes.append(glass)
 		# energy packets drain toward the machine
-		var pk := Art.rect(world, Vector2(x + 18.0, 108), Vector2(4, 4), Color(0.7, 0.4, 1.0))
+		var pk: ColorRect = Art.rect(world, Vector2(x + 18.0, 108), Vector2(4, 4), Color(0.7, 0.4, 1.0)) as ColorRect
 		pk.material = Art.additive()
 		var ptw := create_tween().set_loops()
 		ptw.tween_interval(float(i) * 0.35)
@@ -672,7 +672,7 @@ func _build_lab() -> Dictionary:
 	var clones: Array = []
 	for row in 2:
 		for col in 3:
-			var c := Art.person(world, Color(0.015, 0.02, 0.025), 1.7, false, Color(1.0, 0.15, 0.1), Color(0, 0, 0, 0))
+			var c: Node2D = Art.person(world, Color(0.015, 0.02, 0.025), 1.7, false, Color(1.0, 0.15, 0.1), Color(0, 0, 0, 0)) as Node2D
 			c.position = Vector2(450.0 + float(col) * 52.0, GROUND - float(row) * 14.0)
 			Art.face(c, false)
 			clones.append(c)
@@ -699,7 +699,7 @@ func _shot_rebellion() -> void:
 	var tubes := lab["tubes"] as Array
 	var captives := lab["captives"] as Array
 	await _say("After uncovering the conspiracy, he rebels against the regime.")
-	var alarm := Art.rect(world, Vector2.ZERO, Vector2(W, H), Color(1, 0, 0, 0))
+	var alarm: ColorRect = Art.rect(world, Vector2.ZERO, Vector2(W, H), Color(1, 0, 0, 0)) as ColorRect
 	var at := create_tween().set_loops()
 	at.tween_property(alarm, "color:a", 0.18, 0.3)
 	at.tween_property(alarm, "color:a", 0.0, 0.3)
@@ -733,15 +733,15 @@ func _break_tube(glass: ColorRect) -> void:
 	glass.visible = false
 	_flash(Color(0.7, 1.0, 1.0, 0.5), 0.3)
 	for i in 10:
-		var sh := Art.rect(world, glass.position + Vector2(randf_range(0, 40), randf_range(20, 160)), Vector2(3, 3), Color(0.7, 1.0, 1.0, 0.9))
+		var sh: ColorRect = Art.rect(world, glass.position + Vector2(randf_range(0, 40), randf_range(20, 160)), Vector2(3, 3), Color(0.7, 1.0, 1.0, 0.9)) as ColorRect
 		var tw := sh.create_tween().set_parallel(true)
 		tw.tween_property(sh, "position:y", sh.position.y + randf_range(30.0, 90.0), 0.7)
 		tw.tween_property(sh, "modulate:a", 0.0, 0.7)
 		tw.chain().tween_callback(sh.queue_free)
 
 func _boom(pos: Vector2) -> void:
-	var e := Art.ellipse(world, pos, Vector2(10, 10), Color(1.0, 0.6, 0.2, 0.9))
-	var core := Art.ellipse(world, pos, Vector2(6, 6), Color(1.0, 0.95, 0.8, 1.0))
+	var e: Polygon2D = Art.ellipse(world, pos, Vector2(10, 10), Color(1.0, 0.6, 0.2, 0.9)) as Polygon2D
+	var core: Polygon2D = Art.ellipse(world, pos, Vector2(6, 6), Color(1.0, 0.95, 0.8, 1.0)) as Polygon2D
 	e.material = Art.additive()
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(e, "scale", Vector2(7, 7), 0.5)
