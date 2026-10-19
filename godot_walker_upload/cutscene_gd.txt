@@ -98,3 +98,103 @@ func _input(event: InputEvent) -> void:
 		var key_event := event as InputEventKey
 		if key_event.pressed and not key_event.echo and key_event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 			pressed = true
+	if event is InputEventMouseButton and event.pressed:
+		pressed = true
+	if not pressed:
+		return
+	if _typing != null and _typing.is_valid() and _typing.is_running():
+		# Finish the typing tween so its finished signal still fires.
+		_typing.custom_step(100.0)
+		caption.visible_ratio = 1.0
+	elif _holding:
+		_hold_tween.kill()
+		advanced.emit()
+
+func _finish() -> void:
+	if _done:
+		return
+	_done = true
+	_save_cutscene_seen()
+
+	# Use the game's shared transition overlay for both natural completion and ESC skip.
+	# This scene can also be previewed by itself, so keep a direct fallback.
+	var transition := get_node_or_null("/root/SceneTransition")
+	if transition != null and transition.has_method("transition_to_scene"):
+		transition.call("transition_to_scene", NEXT_SCENE)
+	else:
+		var error: Error = get_tree().change_scene_to_file(NEXT_SCENE)
+		if error != OK:
+			push_warning("Could not load %s (error %s)." % [NEXT_SCENE, error])
+
+
+func _save_cutscene_seen() -> void:
+	var settings := ConfigFile.new()
+	var load_error: Error = settings.load(SETTINGS_PATH)
+	if load_error != OK and load_error != ERR_FILE_NOT_FOUND:
+		push_warning("Could not read %s before saving cutscene progress." % SETTINGS_PATH)
+		return
+	settings.set_value(SETTINGS_SECTION, CUTSCENE_SEEN_KEY, true)
+	var save_error: Error = settings.save(SETTINGS_PATH)
+	if save_error != OK:
+		push_warning("Could not save cutscene progress to %s." % SETTINGS_PATH)
+
+func _wait(sec: float) -> void:
+	var tw := create_tween()
+	tw.tween_interval(sec)
+	await tw.finished
+
+func _join(tw: Tween) -> void:
+	if tw != null and tw.is_valid():
+		await tw.finished
+
+func _hold(sec: float) -> void:
+	_holding = true
+	_hold_tween = create_tween()
+	_hold_tween.tween_interval(sec)
+	_hold_tween.finished.connect(func() -> void: advanced.emit())
+	await advanced
+	_holding = false
+
+func _say(text: String) -> void:
+	caption.text = text
+	caption.visible_ratio = 0.0
+	_typing = create_tween()
+	_typing.tween_property(caption, "visible_ratio", 1.0, float(text.length()) * 0.03)
+	await _typing.finished
+	await _hold(0.9 + float(text.length()) * 0.02)
+
+# Show a line without waiting. Use when the picture keeps moving under the text.
+func _say_now(text: String) -> void:
+	caption.text = text
+	caption.visible_ratio = 1.0
+
+func _silence() -> void:
+	caption.text = ""
+
+func _fade_to(a: float, t: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", a, t)
+	await tw.finished
+
+func _scene_start() -> void:
+	fade.color.a = 1.0
+	_clear()
+
+func _clear() -> void:
+	for c in world.get_children():
+		c.queue_free()
+	world.position = Vector2.ZERO
+	dim.color.a = 0.0
+	flash.color.a = 0.0
+	caption.text = ""
+
+func _shake(amount: float, time: float) -> void:
+	var tw := create_tween()
+	var steps := int(time / 0.04)
+	for i in steps:
+		tw.tween_property(world, "position", Vector2(randf_range(-amount, amount), randf_range(-amount, amount)), 0.04)
+	tw.tween_property(world, "position", Vector2.ZERO, 0.04)
+
+func _flash(color: Color, t: float) -> void:
+	flash.color = color
+	var tw := create_tween()
