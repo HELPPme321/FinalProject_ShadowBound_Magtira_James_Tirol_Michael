@@ -97,12 +97,16 @@ anchors_preset = -1
 anchor_left = 0.665
 anchor_top = 0.425
 anchor_right = 0.92
-anchor_bottom = 0.805
+anchor_bottom = 0.875
 mouse_filter = 2
 
 [node name="PlayButton" type="Button" parent="MainUI/MenuButtons" unique_id=393587918]
 layout_mode = 2
 text = "PLAY"
+
+[node name="ReplayCutsceneButton" type="Button" parent="MainUI/MenuButtons"]
+layout_mode = 2
+text = "REPLAY INTRO"
 
 [node name="HowToButton" type="Button" parent="MainUI/MenuButtons" unique_id=1883440916]
 layout_mode = 2
@@ -115,6 +119,15 @@ text = "SETTINGS"
 [node name="QuitButton" type="Button" parent="MainUI/MenuButtons" unique_id=1041526988]
 layout_mode = 2
 text = "QUIT"
+
+[node name="SkipCutsceneToggle" type="CheckButton" parent="MainUI"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.665
+anchor_top = 0.88
+anchor_right = 0.92
+anchor_bottom = 0.93
+text = "SKIP CUTSCENE"
 
 [node name="VersionLabel" type="Label" parent="MainUI" unique_id=1868947900]
 layout_mode = 1
