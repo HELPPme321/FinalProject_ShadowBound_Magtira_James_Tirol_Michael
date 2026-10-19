@@ -1,0 +1,100 @@
+extends Node
+# SHADOW DELIVERY opening cutscene.
+# Controls: SPACE / ENTER / click = next line.  ESC = skip the whole cutscene.
+# Each shot is one function. Add, remove or reorder shots in _play().
+
+const Art := preload("res://art.gd")
+const ACTOR := preload("res://actor.tscn")
+const NEXT_SCENE: String = "res://level_1.tscn"
+const SETTINGS_PATH: String = "user://settings.cfg"
+const SETTINGS_SECTION: String = "progress"
+const CUTSCENE_SEEN_KEY: String = "cutscene_seen"
+const W := 640.0
+const H := 360.0
+const GROUND := 292.0
+
+signal advanced
+
+var world: Node2D
+var caption: Label
+var fade: ColorRect
+var flash: ColorRect
+var dim: ColorRect
+var title_layer: CanvasLayer
+var _typing: Tween
+var _hold_tween: Tween
+var _holding := false
+var _done := false
+
+func _ready() -> void:
+	world = Node2D.new()
+	add_child(world)
+
+	var fl := CanvasLayer.new()
+	fl.layer = 5
+	add_child(fl)
+	flash = Art.rect(fl, Vector2.ZERO, Vector2(W, H), Color(1, 1, 1, 0))
+	dim = Art.rect(fl, Vector2.ZERO, Vector2(W, H), Color(0, 0, 0, 0))
+
+	var ui := CanvasLayer.new()
+	ui.layer = 10
+	add_child(ui)
+	Art.rect(ui, Vector2(0, 0), Vector2(W, 32), Color.BLACK)
+	Art.rect(ui, Vector2(0, H - 48), Vector2(W, 48), Color.BLACK)
+	caption = Label.new()
+	caption.position = Vector2(24, H - 46)
+	caption.size = Vector2(W - 48, 44)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.add_theme_font_size_override("font_size", 15)
+	ui.add_child(caption)
+	var hint := Label.new()
+	hint.text = "SPACE: next    ESC: skip"
+	hint.position = Vector2(W - 190, 8)
+	hint.add_theme_font_size_override("font_size", 10)
+	hint.modulate = Color(1, 1, 1, 0.45)
+	ui.add_child(hint)
+
+	title_layer = CanvasLayer.new()
+	title_layer.layer = 12
+	add_child(title_layer)
+
+	var top := CanvasLayer.new()
+	top.layer = 20
+	add_child(top)
+	fade = Art.rect(top, Vector2.ZERO, Vector2(W, H), Color(0, 0, 0, 1))
+
+	call_deferred("_play")
+
+func _play() -> void:
+	await _shot_bedroom()
+	await _shot_street()
+	await _shot_alley()
+	await _shot_awakening()
+	await _shot_red_sky()
+	await _shot_government()
+	await _shot_lab()
+	await _shot_rebellion()
+	await _shot_title()
+	_finish()
+
+# ---------------------------------------------------------------- input / flow
+
+func _input(event: InputEvent) -> void:
+	if _done:
+		return
+	var escape_pressed: bool = event.is_action_pressed("ui_cancel")
+	if event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
+			escape_pressed = true
+	if escape_pressed:
+		_finish()
+		return
+
+	var pressed: bool = event.is_action_pressed("ui_accept")
+	if event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo and key_event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			pressed = true
