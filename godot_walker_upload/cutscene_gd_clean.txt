@@ -748,3 +748,18 @@ func _boom(pos: Vector2) -> void:
 	tw.tween_property(e, "modulate:a", 0.0, 0.5)
 	tw.tween_property(core, "scale", Vector2(5, 5), 0.3)
 	tw.tween_property(core, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(e.queue_free)
+	tw.chain().tween_callback(core.queue_free)
+	_shake(8.0, 0.35)
+	_flash(Color(1.0, 0.7, 0.3, 0.45), 0.3)
+
+func _shot_title() -> void:
+	_scene_start()
+	_red_city(1.0)
+	var boy := _boy(Vector2(380.0, GROUND), false)
+	Art.add_aura(boy, 0.6)
+	_anim(boy, "idle")
+	await _fade_to(0.0, 1.2)
+	await _title_card("SHADOW DELIVERY", 46, Color(0.9, 0.85, 1.0), 2.2)
+	await _say("An ordinary delivery boy. A rebel against the regime.")
+	await _fade_to(1.0, 1.0)
