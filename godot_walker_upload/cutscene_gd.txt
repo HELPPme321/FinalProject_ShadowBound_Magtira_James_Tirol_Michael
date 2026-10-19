@@ -298,3 +298,51 @@ func _red_city(red_alpha: float) -> Node2D:
 	Art.rect(world, Vector2(0, GROUND), Vector2(W, 80), Color("060409"))
 	Art.rect(world, Vector2(0, GROUND), Vector2(W, 4), Color("160a14"))
 	return red
+# ---------------------------------------------------------------- shots
+
+func _shot_bedroom() -> void:
+	_scene_start()
+	Art.gradient(world, Color("0a0c14"), Color("141826"))
+	Art.rect(world, Vector2(400, 60), Vector2(160, 120), Color("1b2347"))
+	Art.city(world, 3, 180.0, 12.0, 50.0, Color("0b0e1f"), Color("ffd27a"), 400.0, 560.0, 0.0)
+	for r in [Rect2(396, 56, 168, 5), Rect2(396, 178, 168, 5), Rect2(396, 56, 5, 127), Rect2(559, 56, 5, 127), Rect2(478, 56, 4, 127), Rect2(396, 116, 168, 4)]:
+		Art.rect(world, (r as Rect2).position, (r as Rect2).size, Color("05060b"))
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 80), Color("10121a"))
+	Art.poly(world, PackedVector2Array([Vector2(400, 180), Vector2(560, 180), Vector2(470, GROUND), Vector2(250, GROUND)]), Color(0.5, 0.6, 1.0, 0.07))
+	# bed
+	Art.rect(world, Vector2(34, 224), Vector2(8, 68), Color("11131c"))
+	Art.rect(world, Vector2(40, 262), Vector2(210, 30), Color("1b1f2e"))
+	Art.rect(world, Vector2(46, 244), Vector2(198, 20), Color("2a3350"))
+	Art.rect(world, Vector2(46, 232), Vector2(44, 14), Color("3b4468"))
+	# nightstand + alarm clock
+	Art.rect(world, Vector2(270, 262), Vector2(44, 30), Color("171a26"))
+	Art.rect(world, Vector2(282, 248), Vector2(20, 14), Color("0a0b10"))
+	var digits := Art.rect(world, Vector2(286, 252), Vector2(12, 5), Color("ff3b30"))
+	var blink := create_tween().set_loops()
+	blink.tween_property(digits, "modulate:a", 0.2, 0.5)
+	blink.tween_property(digits, "modulate:a", 1.0, 0.5)
+	# door
+	Art.rect(world, Vector2(560, 150), Vector2(56, 142), Color("0c0e16"))
+	Art.rect(world, Vector2(604, 222), Vector2(4, 6), Color("4a4f6a"))
+
+	await _fade_to(0.0, 1.0)
+	await _say("Night. The city sleeps beneath its government's watchful eyes.")
+	var boy := _boy(Vector2(210.0, GROUND), true)
+	boy.modulate.a = 0.0
+	var appear := create_tween()
+	appear.tween_property(boy, "modulate:a", 1.0, 1.2)
+	await _say("A young delivery boy wakes. His shift is about to begin.")
+	_anim(boy, "walk")
+	var walk := create_tween()
+	walk.tween_property(boy, "position:x", 520.0, 3.2)
+	await _join(walk)
+	_anim(boy, "idle")
+	await _fade_to(1.0, 0.8)
+
+func _shot_street() -> void:
+	_scene_start()
+	Art.gradient(world, Color("070916"), Color("1a2040"))
+	Art.city(world, 7, 255.0, 70.0, 170.0, Color("0d1126"), Color("4a5080"), -20.0, 660.0, 200.0)
+	Art.city(world, 9, 275.0, 40.0, 110.0, Color("080a18"), Color("c9a24a"), -20.0, 660.0, 200.0)
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 80), Color("0b0d17"))
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 3), Color("1c2038"))
