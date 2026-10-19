@@ -1,0 +1,300 @@
+extends Node
+# SHADOW DELIVERY opening cutscene.
+# Controls: SPACE / ENTER / click = next line.  ESC = skip the whole cutscene.
+# Each shot is one function. Add, remove or reorder shots in _play().
+
+const Art := preload("res://art.gd")
+const ACTOR := preload("res://actor.tscn")
+const NEXT_SCENE: String = "res://level_1.tscn"
+const SETTINGS_PATH: String = "user://settings.cfg"
+const SETTINGS_SECTION: String = "progress"
+const CUTSCENE_SEEN_KEY: String = "cutscene_seen"
+const W := 640.0
+const H := 360.0
+const GROUND := 292.0
+
+signal advanced
+
+var world: Node2D
+var caption: Label
+var fade: ColorRect
+var flash: ColorRect
+var dim: ColorRect
+var title_layer: CanvasLayer
+var _typing: Tween
+var _hold_tween: Tween
+var _holding := false
+var _done := false
+
+func _ready() -> void:
+	world = Node2D.new()
+	add_child(world)
+
+	var fl := CanvasLayer.new()
+	fl.layer = 5
+	add_child(fl)
+	flash = Art.rect(fl, Vector2.ZERO, Vector2(W, H), Color(1, 1, 1, 0))
+	dim = Art.rect(fl, Vector2.ZERO, Vector2(W, H), Color(0, 0, 0, 0))
+
+	var ui := CanvasLayer.new()
+	ui.layer = 10
+	add_child(ui)
+	Art.rect(ui, Vector2(0, 0), Vector2(W, 32), Color.BLACK)
+	Art.rect(ui, Vector2(0, H - 48), Vector2(W, 48), Color.BLACK)
+	caption = Label.new()
+	caption.position = Vector2(24, H - 46)
+	caption.size = Vector2(W - 48, 44)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.add_theme_font_size_override("font_size", 15)
+	ui.add_child(caption)
+	var hint := Label.new()
+	hint.text = "SPACE: next    ESC: skip"
+	hint.position = Vector2(W - 190, 8)
+	hint.add_theme_font_size_override("font_size", 10)
+	hint.modulate = Color(1, 1, 1, 0.45)
+	ui.add_child(hint)
+
+	title_layer = CanvasLayer.new()
+	title_layer.layer = 12
+	add_child(title_layer)
+
+	var top := CanvasLayer.new()
+	top.layer = 20
+	add_child(top)
+	fade = Art.rect(top, Vector2.ZERO, Vector2(W, H), Color(0, 0, 0, 1))
+
+	call_deferred("_play")
+
+func _play() -> void:
+	await _shot_bedroom()
+	await _shot_street()
+	await _shot_alley()
+	await _shot_awakening()
+	await _shot_red_sky()
+	await _shot_government()
+	await _shot_lab()
+	await _shot_rebellion()
+	await _shot_title()
+	_finish()
+
+# ---------------------------------------------------------------- input / flow
+
+func _input(event: InputEvent) -> void:
+	if _done:
+		return
+	var escape_pressed: bool = event.is_action_pressed("ui_cancel")
+	if event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_ESCAPE:
+			escape_pressed = true
+	if escape_pressed:
+		_finish()
+		return
+
+	var pressed: bool = event.is_action_pressed("ui_accept")
+	if event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo and key_event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			pressed = true
+	if event is InputEventMouseButton and event.pressed:
+		pressed = true
+	if not pressed:
+		return
+	if _typing != null and _typing.is_valid() and _typing.is_running():
+		# Finish the typing tween so its finished signal still fires.
+		_typing.custom_step(100.0)
+		caption.visible_ratio = 1.0
+	elif _holding:
+		_hold_tween.kill()
+		advanced.emit()
+
+func _finish() -> void:
+	if _done:
+		return
+	_done = true
+	_save_cutscene_seen()
+
+	# Use the game's shared transition overlay for both natural completion and ESC skip.
+	# This scene can also be previewed by itself, so keep a direct fallback.
+	var transition := get_node_or_null("/root/SceneTransition")
+	if transition != null and transition.has_method("transition_to_scene"):
+		transition.call("transition_to_scene", NEXT_SCENE)
+	else:
+		var error: Error = get_tree().change_scene_to_file(NEXT_SCENE)
+		if error != OK:
+			push_warning("Could not load %s (error %s)." % [NEXT_SCENE, error])
+
+
+func _save_cutscene_seen() -> void:
+	var settings := ConfigFile.new()
+	var load_error: Error = settings.load(SETTINGS_PATH)
+	if load_error != OK and load_error != ERR_FILE_NOT_FOUND:
+		push_warning("Could not read %s before saving cutscene progress." % SETTINGS_PATH)
+		return
+	settings.set_value(SETTINGS_SECTION, CUTSCENE_SEEN_KEY, true)
+	var save_error: Error = settings.save(SETTINGS_PATH)
+	if save_error != OK:
+		push_warning("Could not save cutscene progress to %s." % SETTINGS_PATH)
+
+func _wait(sec: float) -> void:
+	var tw := create_tween()
+	tw.tween_interval(sec)
+	await tw.finished
+
+func _join(tw: Tween) -> void:
+	if tw != null and tw.is_valid():
+		await tw.finished
+
+func _hold(sec: float) -> void:
+	_holding = true
+	_hold_tween = create_tween()
+	_hold_tween.tween_interval(sec)
+	_hold_tween.finished.connect(func() -> void: advanced.emit())
+	await advanced
+	_holding = false
+
+func _say(text: String) -> void:
+	caption.text = text
+	caption.visible_ratio = 0.0
+	_typing = create_tween()
+	_typing.tween_property(caption, "visible_ratio", 1.0, float(text.length()) * 0.03)
+	await _typing.finished
+	await _hold(0.9 + float(text.length()) * 0.02)
+
+# Show a line without waiting. Use when the picture keeps moving under the text.
+func _say_now(text: String) -> void:
+	caption.text = text
+	caption.visible_ratio = 1.0
+
+func _silence() -> void:
+	caption.text = ""
+
+func _fade_to(a: float, t: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", a, t)
+	await tw.finished
+
+func _scene_start() -> void:
+	fade.color.a = 1.0
+	_clear()
+
+func _clear() -> void:
+	for c in world.get_children():
+		c.queue_free()
+	world.position = Vector2.ZERO
+	dim.color.a = 0.0
+	flash.color.a = 0.0
+	caption.text = ""
+
+func _shake(amount: float, time: float) -> void:
+	var tw := create_tween()
+	var steps := int(time / 0.04)
+	for i in steps:
+		tw.tween_property(world, "position", Vector2(randf_range(-amount, amount), randf_range(-amount, amount)), 0.04)
+	tw.tween_property(world, "position", Vector2.ZERO, 0.04)
+
+func _flash(color: Color, t: float) -> void:
+	flash.color = color
+	var tw := create_tween()
+	tw.tween_property(flash, "color:a", 0.0, t)
+
+func _dim_to(a: float, t: float) -> Tween:
+	var tw := create_tween()
+	tw.tween_property(dim, "color:a", a, t)
+	return tw
+
+func _title_card(text: String, size: int, color: Color, hold_time: float) -> void:
+	var l := Label.new()
+	l.text = text
+	l.position = Vector2(0, 110)
+	l.size = Vector2(W, 80)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 10)
+	l.pivot_offset = Vector2(W / 2.0, 40)
+	l.modulate.a = 0.0
+	l.scale = Vector2(1.5, 1.5)
+	title_layer.add_child(l)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(l, "modulate:a", 1.0, 0.4)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.4)
+	await tw.finished
+	await _wait(hold_time)
+	var out := create_tween()
+	out.tween_property(l, "modulate:a", 0.0, 0.5)
+	await out.finished
+	l.queue_free()
+
+# ---------------------------------------------------------------- actors
+
+func _boy(pos: Vector2, right: bool) -> Node2D:
+	var b := ACTOR.instantiate() as Node2D
+	b.position = pos
+	b.scale = Vector2(2, 2)
+	world.add_child(b)
+	_face(b, right)
+	return b
+
+func _sprites(b: Node2D) -> Array:
+	var out: Array = [b.get_node("Sprite")]
+	var aura := b.get_node_or_null("Aura")
+	if aura:
+		out.append(aura.get_node("Sprite"))
+	return out
+
+func _face(b: Node2D, right: bool) -> void:
+	# The art faces left. flip_h turns him to face right.
+	for s in _sprites(b):
+		(s as AnimatedSprite2D).flip_h = right
+
+func _anim(b: Node2D, anim: String, speed: float = 1.0) -> void:
+	for s in _sprites(b):
+		(s as AnimatedSprite2D).play(anim)
+		(s as AnimatedSprite2D).speed_scale = speed
+
+func _parcel(parent: Node2D, pos: Vector2) -> Node2D:
+	var p := Node2D.new()
+	p.position = pos
+	parent.add_child(p)
+	Art.rect(p, Vector2(-7, -6), Vector2(14, 12), Color("8a6a3a"))
+	Art.rect(p, Vector2(-1, -6), Vector2(2, 12), Color("c9a86a"))
+	return p
+
+func _flinch(b: Node2D) -> void:
+	var spr := b.get_node("Sprite") as AnimatedSprite2D
+	spr.self_modulate = Color(1.0, 0.35, 0.35)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(spr, "self_modulate", Color.WHITE, 0.25)
+	tw.tween_property(b, "position:x", b.position.x, 0.25).from(b.position.x + randf_range(-5.0, 5.0))
+
+func _thug(x: float, right: bool, hood: bool) -> Node2D:
+	var t := Art.person(world, Color(0.015, 0.015, 0.03), 2.0, hood, Color(0.9, 0.9, 1.0), Color(0, 0, 0, 0))
+	t.position = Vector2(x, GROUND)
+	Art.face(t, right)
+	return t
+
+# Lamp post with soft light.
+func _lamp(x: float, top: float) -> void:
+	Art.rect(world, Vector2(x, top), Vector2(4, GROUND - top), Color("05060b"))
+	Art.rect(world, Vector2(x - 8, top - 4), Vector2(20, 6), Color("05060b"))
+	Art.glow(world, Vector2(x + 2, top + 8), Vector2(46, 36), Color(1.0, 0.8, 0.4, 0.10))
+
+# Red sky city. Returns the red layer so its alpha can be animated.
+func _red_city(red_alpha: float) -> Node2D:
+	Art.gradient(world, Color("070916"), Color("1a2040"))
+	var red := Node2D.new()
+	world.add_child(red)
+	Art.gradient(red, Color("2a0508"), Color("a01220"))
+	Art.glow(red, Vector2(470, 120), Vector2(120, 120), Color(1.0, 0.1, 0.1, 0.25))
+	Art.ellipse(red, Vector2(470, 120), Vector2(44, 44), Color("d0202e"))
+	red.modulate.a = red_alpha
+	Art.city(world, 31, 262.0, 70.0, 190.0, Color("0b0610"), Color(0, 0, 0, 0), -20.0, 660.0, 200.0)
+	Art.city(world, 33, 280.0, 40.0, 110.0, Color("07040a"), Color("ff7a3c"), -20.0, 660.0, 200.0)
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 80), Color("060409"))
+	Art.rect(world, Vector2(0, GROUND), Vector2(W, 4), Color("160a14"))
+	return red
