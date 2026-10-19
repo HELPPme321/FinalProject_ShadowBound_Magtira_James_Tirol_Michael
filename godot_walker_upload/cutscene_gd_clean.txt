@@ -498,3 +498,53 @@ func _shot_awakening() -> void:
 	await _say("As he struggles, his shadow merges with his body.")
 
 	# shadow lies on the floor, then rises into him
+	var sh := ACTOR.instantiate() as Node2D
+	sh.position = boy.position
+	sh.scale = Vector2(2.0, -0.35)
+	world.add_child(sh)
+	var sspr := sh.get_node("Sprite") as AnimatedSprite2D
+	sspr.flip_h = (boy.get_node("Sprite") as AnimatedSprite2D).flip_h
+	var smat := Art.solid_material(Color(0.0, 0.0, 0.0, 0.0), false)
+	sspr.material = smat
+	var fade_in := create_tween()
+	fade_in.tween_method(func(v: float) -> void: smat.set_shader_parameter("tint", Color(0.0, 0.0, 0.0, v)), 0.0, 0.9, 0.8)
+	await _join(fade_in)
+	_shake(2.0, 0.6)
+	var rise := create_tween().set_parallel(true)
+	rise.tween_property(sh, "scale:y", 2.0, 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	rise.tween_method(func(v: float) -> void: smat.set_shader_parameter("tint", Color(0.35 * v, 0.1 * v, 0.9 * v, 0.9)), 0.0, 1.0, 1.4)
+	await _join(rise)
+
+	# merge
+	sh.queue_free()
+	_flash(Color(0.6, 0.3, 1.0, 0.9), 0.7)
+	_shake(10.0, 0.6)
+	Art.add_aura(boy, 0.6)
+	(boy.get_node("Sprite") as AnimatedSprite2D).self_modulate = Color.WHITE
+	var rg := Art.ring(world, Vector2(boy.position.x, GROUND - 50.0), 20.0, Color(0.7, 0.4, 1.0), 6.0)
+	var rtw := create_tween().set_parallel(true)
+	rtw.tween_property(rg, "scale", Vector2(16, 16), 0.7)
+	rtw.tween_property(rg, "modulate:a", 0.0, 0.7)
+	rtw.chain().tween_callback(rg.queue_free)
+	for att in attackers:
+		var a2 := att as Node2D
+		var push := signf(a2.position.x - boy.position.x)
+		create_tween().tween_property(a2, "position:x", a2.position.x + push * 90.0, 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	_dim_to(0.15, 0.8)
+	await _title_card("SHADOW-BOUND", 44, Color(0.78, 0.55, 1.0), 1.0)
+
+	await _say("Immense strength awakens. He blocks every blow, and feels more alive than ever.")
+	# blocked strikes
+	var strikes := create_tween()
+	for i in 4:
+		strikes.tween_callback(_strike.bind(boy, attackers[i] as Node2D))
+		strikes.tween_interval(0.9)
+	await _wait(3.8)
+
+	await _say("Terrified, the thugs flee.")
+	for att in attackers:
+		var a3 := att as Node2D
+		var away := signf(a3.position.x - boy.position.x)
+		Art.face(a3, away > 0.0)
+		Art.run_cycle(a3, 0.14)
+		create_tween().tween_property(a3, "position:x", boy.position.x + away * 520.0, 1.5)
