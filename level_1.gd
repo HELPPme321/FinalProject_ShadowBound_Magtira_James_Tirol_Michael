@@ -249,6 +249,12 @@ func _play_optional_animation(actor: Node, animation_name: StringName) -> bool:
 
 	var sprite := actor.get_node_or_null("Sprite2D") as AnimatedSprite2D
 	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(animation_name):
+		var is_one_shot := animation_name in [&"attack", &"heal", &"enter_shadow", &"return_from_shadow"]
+		var frame_count := sprite.sprite_frames.get_frame_count(animation_name)
+		# A single idle frame is not a real attack/heal animation. Let the
+		# short non-placeholder visual effect play until authored frames exist.
+		if is_one_shot and frame_count < 2:
+			return false
 		sprite.play(animation_name)
 		return true
 	return false

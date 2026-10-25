@@ -9,7 +9,6 @@ extends Node2D
 @export var draw_weather: bool = true
 
 var _camera: Camera2D
-var _background_texture: Texture2D
 var _camera_x: float = 0.0
 var _time: float = 0.0
 var _redraw_wait: float = 0.0
@@ -19,12 +18,8 @@ func _ready() -> void:
 	_camera = get_node_or_null(camera_path) as Camera2D
 	z_index = 0
 
-	# Prefer the hand-painted background pack. Keep the procedural fallback
-	# for teammates who haven't copied the art files into the project yet.
-	var background_path := "res://assets/backgrounds/level_1_dark_city.jpg"
-	if ResourceLoader.exists(background_path):
-		_background_texture = load(background_path) as Texture2D
-
+	# This authored night-city is drawn in code so every checkout has
+	# the same backdrop without relying on an uncommitted external image.
 	queue_redraw()
 
 
@@ -45,18 +40,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _background_texture != null:
-		# The image's lower half is deliberately open paving for the actors,
-		# while buildings and moon sit behind them in the upper half.
-		draw_texture_rect(
-			_background_texture,
-			Rect2(-640.0, -470.0, 1280.0, 720.0),
-			false,
-			Color.WHITE
-		)
-		return
-
-	# Fallback for a project checkout without the supplied image pack.
+	# Hand-authored moonlit facades, pavement seams, lamps and steam.
 	_draw_sky()
 	_draw_distant_roofs()
 	_draw_alley_facades()
@@ -138,12 +122,12 @@ func _draw_distant_roofs() -> void:
 					Vector2(x + width, 5)
 				])
 
-		var wall_tint := Color("#0b111e")
+		var facade_tint := Color("#0b111e")
 		if i % 3 == 1:
-			wall_tint = Color("#0d1422")
+			facade_tint = Color("#0d1422")
 		elif i % 4 == 2:
-			wall_tint = Color("#0a101c")
-		draw_colored_polygon(points, wall_tint)
+			facade_tint = Color("#0a101c")
+		draw_colored_polygon(points, facade_tint)
 		draw_line(Vector2(x + 2.0, top + 17.0), Vector2(x + width - 3.0, top + 17.0),
 			Color(0.31, 0.43, 0.55, 0.18), 1.0, true)
 
@@ -177,7 +161,7 @@ func _draw_distant_roofs() -> void:
 func _draw_alley_facades() -> void:
 	var offset := fposmod(_camera_x * near_parallax, 300.0)
 
-	# The left wall has a stepped cornice and recessed service doorway.
+	# The left facade has a stepped cornice and recessed service doorway.
 	var left_points := PackedVector2Array([
 		Vector2(-710.0 - offset, -170.0), Vector2(-530.0 - offset, -208.0),
 		Vector2(-500.0 - offset, -145.0), Vector2(-385.0 - offset, -95.0),
@@ -189,7 +173,7 @@ func _draw_alley_facades() -> void:
 	draw_line(Vector2(-500.0 - offset, -145.0), Vector2(-385.0 - offset, -95.0),
 		Color(0.31, 0.43, 0.53, 0.20), 1.0, true)
 
-	# Stone courses and a few chipped seams, barely brighter than the wall.
+	# Stone courses and a few chipped seams, barely brighter than the facade.
 	for row in range(6):
 		var y := -145.0 + float(row) * 40.0
 		draw_line(Vector2(-710.0 - offset, y), Vector2(-390.0 - offset, y - 20.0),

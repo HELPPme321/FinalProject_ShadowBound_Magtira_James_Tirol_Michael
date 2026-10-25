@@ -1,0 +1,62 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://ui/scripts/city_background.gd" id="1_background"]
+[ext_resource type="Texture2D" path="res://ui/textures/bg/layer_sky.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://ui/textures/bg/layer_far.png" id="3_far"]
+[ext_resource type="Texture2D" path="res://ui/textures/bg/layer_mid.png" id="4_mid"]
+[ext_resource type="Texture2D" path="res://ui/textures/bg/layer_near.png" id="5_near"]
+[ext_resource type="Texture2D" path="res://ui/textures/bg/layer_foreground.png" id="6_foreground"]
+[ext_resource type="Shader" path="res://ui/living_bg.gdshader" id="7_fog"]
+
+[sub_resource type="ShaderMaterial" id="LayerFog"]
+shader = ExtResource("7_fog")
+
+[node name="CityBackground" type="ParallaxBackground"]
+script = ExtResource("1_background")
+autoscroll = 5.5
+
+[node name="Sky" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.025, 0.02)
+motion_mirroring = Vector2(384, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Sky"]
+texture_filter = 1
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="Far" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.1, 0.04)
+motion_mirroring = Vector2(384, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Far"]
+texture_filter = 1
+texture = ExtResource("3_far")
+centered = false
+
+[node name="Mid" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.25, 0.08)
+motion_mirroring = Vector2(384, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Mid"]
+texture_filter = 1
+texture = ExtResource("4_mid")
+centered = false
+material = SubResource("LayerFog")
+
+[node name="Near" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(0.5, 0.14)
+motion_mirroring = Vector2(384, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Near"]
+texture_filter = 1
+texture = ExtResource("5_near")
+centered = false
+
+[node name="Foreground" type="ParallaxLayer" parent="."]
+motion_scale = Vector2(1, 0.2)
+motion_mirroring = Vector2(384, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Foreground"]
+texture_filter = 1
+texture = ExtResource("6_foreground")
+centered = false

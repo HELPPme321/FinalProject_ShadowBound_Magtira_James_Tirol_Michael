@@ -1,84 +1,79 @@
 [gd_scene format=3 uid="uid://b6ajjnj5jgudv"]
 
-[ext_resource type="Texture2D" uid="uid://bbmso7erho17n" path="res://Idle.png" id="1_4flbx"]
-[ext_resource type="Script" uid="uid://cqbqvjh4tpd4o" path="res://player.gd" id="1_onrkg"]
+[ext_resource type="Texture2D" path="res://sprites/human_idle_strip_8x1.png" id="HumanTexture"]
+[ext_resource type="Script" path="res://player.gd" id="HumanScript"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_wp5od"]
-size = Vector2(48, 48)
+[sub_resource type="AtlasTexture" id="HumanFrame0"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(0, 0, 96, 96)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_onrkg"]
-atlas = ExtResource("1_4flbx")
-region = Rect2(0, 0, 128, 128)
+[sub_resource type="AtlasTexture" id="HumanFrame1"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(96, 0, 96, 96)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_i3pqv"]
-atlas = ExtResource("1_4flbx")
-region = Rect2(128, 0, 128, 128)
+[sub_resource type="AtlasTexture" id="HumanFrame2"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(192, 0, 96, 96)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_hqtel"]
-atlas = ExtResource("1_4flbx")
-region = Rect2(256, 0, 128, 128)
+[sub_resource type="AtlasTexture" id="HumanFrame3"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(288, 0, 96, 96)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_sweqy"]
-atlas = ExtResource("1_4flbx")
-region = Rect2(384, 0, 128, 128)
+[sub_resource type="AtlasTexture" id="HumanFrame4"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(384, 0, 96, 96)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_2hs0m"]
-atlas = ExtResource("1_4flbx")
-region = Rect2(512, 0, 128, 128)
+[sub_resource type="AtlasTexture" id="HumanFrame5"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(480, 0, 96, 96)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1jxqw"]
-atlas = ExtResource("1_4flbx")
-region = Rect2(640, 0, 128, 128)
+[sub_resource type="AtlasTexture" id="HumanFrame6"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(576, 0, 96, 96)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_k56px"]
+[sub_resource type="AtlasTexture" id="HumanFrame7"]
+atlas = ExtResource("HumanTexture")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="SpriteFrames" id="HumanFrames"]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_onrkg")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_i3pqv")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hqtel")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_sweqy")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_2hs0m")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_1jxqw")
-}],
-"loop": 1,
-"name": &"default",
+"frames": [{"duration": 1.0, "texture": SubResource("HumanFrame0")}, {"duration": 1.0, "texture": SubResource("HumanFrame1")}, {"duration": 1.0, "texture": SubResource("HumanFrame2")}, {"duration": 1.0, "texture": SubResource("HumanFrame3")}, {"duration": 1.0, "texture": SubResource("HumanFrame4")}, {"duration": 1.0, "texture": SubResource("HumanFrame5")}, {"duration": 1.0, "texture": SubResource("HumanFrame6")}, {"duration": 1.0, "texture": SubResource("HumanFrame7")}],
+"loop": true,
+"name": &"idle",
 "speed": 6.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("HumanFrame0")}, {"duration": 1.0, "texture": SubResource("HumanFrame1")}, {"duration": 1.0, "texture": SubResource("HumanFrame2")}, {"duration": 1.0, "texture": SubResource("HumanFrame3")}, {"duration": 1.0, "texture": SubResource("HumanFrame4")}, {"duration": 1.0, "texture": SubResource("HumanFrame5")}, {"duration": 1.0, "texture": SubResource("HumanFrame6")}, {"duration": 1.0, "texture": SubResource("HumanFrame7")}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("HumanFrame0")}],
+"loop": false,
+"name": &"attack",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("HumanFrame0")}],
+"loop": false,
+"name": &"heal",
+"speed": 8.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vkdpk"]
-size = Vector2(27, 64)
+[sub_resource type="CapsuleShape2D" id="HumanBodyShape"]
+radius = 10.0
+height = 62.0
 
-[node name="Player" type="CharacterBody2D" unique_id=410804755]
+[node name="Player" type="CharacterBody2D" unique_id=410804755 groups=["player"]]
 collision_layer = 2
 collision_mask = 1
 motion_mode = 1
-script = ExtResource("1_onrkg")
-
-[node name="Glow" type="Sprite2D" parent="." unique_id=595269281]
-visible = false
-modulate = Color(0.8117647, 0.84705883, 1, 1)
-position = Vector2(1, -1)
-texture = SubResource("PlaceholderTexture2D_wp5od")
+script = ExtResource("HumanScript")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=502706763]
-modulate = Color(0.8509804, 0.8627451, 0.9019608, 1)
-position = Vector2(0, -48)
-sprite_frames = SubResource("SpriteFrames_k56px")
-autoplay = "default"
-frame_progress = 0.019337019
+position = Vector2(0, -42)
+sprite_frames = SubResource("HumanFrames")
+autoplay = "idle"
+texture_filter = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1030910478]
-visibility_layer = 2
-position = Vector2(0, -26)
-shape = SubResource("RectangleShape2D_vkdpk")
+position = Vector2(0, -31)
+shape = SubResource("HumanBodyShape")
