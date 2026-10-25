@@ -27,7 +27,9 @@ The existing human and shadow silhouettes are the visual anchors. The UI and wor
 The controllers look for these files and build looping idle animations automatically:
 
 - res://sprites/human_idle_strip_8x1.png — eight 96×96 frames, 6 FPS.
-- res://sprites/shadow_idle_sheet_6x2.png or res://sprites/shadow_idle_strip_12x1.png — twelve 96×96 frames, 10 FPS.
+- res://sprites/shadow_idle_strip_12x1.png — twelve 96×96 frames, 10 FPS.
+
+Only the idle strips were supplied. The walk animation cycles the same frames; attack and heal use short visual effects until dedicated pose frames are authored.
 
 The reference sheets are 768×96 (human) and 1152×96 (shadow strip). The downloadable visual asset pack contains both exact frame layouts plus the background JPG. Extract the pack into the project root, then commit the assets to the feature branch if collaborators need the same art. Missing sheets still do not break loading: the human uses its scene animation and the shadow uses a temporary silhouette.
 

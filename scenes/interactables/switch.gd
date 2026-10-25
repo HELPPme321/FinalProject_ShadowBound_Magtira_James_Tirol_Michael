@@ -18,14 +18,12 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	print("Touched by: ", body.name, " | groups: ", body.get_groups())
-	if is_active:
+	if is_active or not _is_allowed(body):
 		return
-	# ...rest stays the same
 
 	is_active = true
-	visual.color = Color("#3ddc84")  # turn green
-	activated.emit()  # shout the message
+	visual.color = Color("#3ddc84")
+	activated.emit()
 
 
 # Checks the group tag of whatever touched us.
