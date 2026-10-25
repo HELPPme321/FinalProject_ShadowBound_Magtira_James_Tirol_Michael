@@ -1,0 +1,72 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+bg_color = Color(0.025, 0.045, 0.085, 0.82)
+border_color = Color(0.16, 0.42, 0.78, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 8
+corner_radius_top_right = 2
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 2
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="ButtonHover"]
+bg_color = Color(0.035, 0.13, 0.22, 0.96)
+border_color = Color(0.35, 0.92, 1.0, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 2
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.018, 0.03, 0.065, 0.96)
+border_color = Color(0.20, 0.62, 0.88, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 3
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 3
+shadow_color = Color(0.0, 0.5, 0.95, 0.24)
+shadow_size = 14
+shadow_offset = Vector2(0.0, 4.0)
+
+[sub_resource type="StyleBoxFlat" id="SliderTrack"]
+bg_color = Color(0.07, 0.13, 0.22, 0.96)
+border_color = Color(0.14, 0.35, 0.56, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[resource]
+default_font_size = 18
+Button/colors/font_color = Color(0.72, 0.86, 0.97, 1)
+Button/colors/font_hover_color = Color(0.88, 0.98, 1, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_focus_color = Color(0.88, 0.98, 1, 1)
+Button/styles/normal = SubResource("ButtonNormal")
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/pressed = SubResource("ButtonHover")
+Button/styles/focus = SubResource("ButtonHover")
+Label/colors/font_color = Color(0.84, 0.91, 0.98, 1)
+PanelContainer/styles/panel = SubResource("Panel")
+HSlider/styles/slider = SubResource("SliderTrack")
+CheckButton/colors/font_color = Color(0.72, 0.86, 0.97, 1)
+CheckButton/colors/font_hover_color = Color(0.88, 0.98, 1, 1)
