@@ -554,12 +554,19 @@ func _start_logo_idle() -> void:
 func _fit_layout() -> void:
 	if not is_instance_valid(_canvas):
 		return
-	var viewport_size := get_viewport_rect().size
+	# Scale the complete 384x216 menu as one unit. Using the smaller axis ratio
+	# preserves the design aspect ratio and guarantees every control stays inside
+	# the viewport; any extra area becomes intentional letterboxing, never clipping.
+	var visible_rect := get_viewport().get_visible_rect()
+	var viewport_size := visible_rect.size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	var factor := minf(viewport_size.x / DESIGN_SIZE.x, viewport_size.y / DESIGN_SIZE.y)
-	_canvas.position = (viewport_size - DESIGN_SIZE * factor) * 0.5
+	factor = maxf(factor, 0.01)
+	var scaled_size := DESIGN_SIZE * factor
+	_canvas.position = visible_rect.position + (viewport_size - scaled_size) * 0.5
 	_canvas.size = DESIGN_SIZE
+	_canvas.pivot_offset = Vector2.ZERO
 	_canvas.scale = Vector2.ONE * factor
 
 

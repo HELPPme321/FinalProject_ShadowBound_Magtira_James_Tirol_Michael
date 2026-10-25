@@ -15,18 +15,22 @@ func _process(delta: float) -> void:
 	scroll_offset.y = sin(_elapsed * 0.16) * camera_breathe
 
 func _fit_layers() -> void:
-	var viewport_size := get_viewport().get_visible_rect().size
+	# Cover the viewport while preserving the artwork's aspect ratio. Each layer
+	# repeats at its scaled texture width, so ultrawide/tall windows cannot show gaps.
+	var visible_rect := get_viewport().get_visible_rect()
+	var viewport_size := visible_rect.size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	var scale_factor := maxf(viewport_size.x / 384.0, viewport_size.y / 216.0)
 	var scaled_size := Vector2(384.0, 216.0) * scale_factor
-	var origin := (viewport_size - scaled_size) * 0.5
+	var origin := visible_rect.position + (viewport_size - scaled_size) * 0.5
 	for child in get_children():
 		if child is ParallaxLayer:
 			var layer := child as ParallaxLayer
-			layer.motion_mirroring = Vector2(viewport_size.x, 0.0)
+			layer.motion_mirroring = Vector2(scaled_size.x, 0.0)
 			var sprite := layer.get_node_or_null("Sprite") as Sprite2D
 			if sprite:
+				sprite.centered = false
 				sprite.scale = Vector2.ONE * scale_factor
 				sprite.position = origin
 				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
