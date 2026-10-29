@@ -19,6 +19,7 @@ run/max_fps=60
 
 SceneTransition="*res://scripts/scene_transition.gd"
 PauseManager="*res://scripts/pause_manager.gd"
+GameSettings="*res://shadowbound_menu/scripts/settings.gd"
 
 [display]
 

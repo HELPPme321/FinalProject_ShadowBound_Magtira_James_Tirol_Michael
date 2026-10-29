@@ -1,0 +1,363 @@
+[gd_scene load_steps=46 format=3]
+
+[ext_resource type="Shader" path="res://shadowbound_menu/shaders/cable_sway.gdshader" id="1"]
+[ext_resource type="Shader" path="res://shadowbound_menu/shaders/wet_shimmer.gdshader" id="2"]
+[ext_resource type="Shader" path="res://shadowbound_menu/shaders/logo_shimmer.gdshader" id="3"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/main_menu.gd" id="4"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/camera_rig.gd" id="5"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/background/far.png" id="6"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/fx/clouds.png" id="7"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/strip_scroll.gd" id="8"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/fx/moon_glow.png" id="9"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/glow_pulse.gd" id="10"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/neon_flicker.gd" id="11"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/blink_lights.gd" id="12"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/ripple_fx.gd" id="13"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/background/towers.png" id="14"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/fx/fog_mid.png" id="15"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/background/fg_left.png" id="16"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/background/hero.png" id="17"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/background/fg_right.png" id="18"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/fx/fog_fg.png" id="19"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/rain.gd" id="20"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/lightning.gd" id="21"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/title_logo.png" id="22"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/title_logo_glow.png" id="23"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/tagline.png" id="24"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_play_normal.png" id="25"]
+[ext_resource type="Script" path="res://shadowbound_menu/scripts/menu_button.gd" id="26"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_play_hover.png" id="27"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_play_pressed.png" id="28"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_options_normal.png" id="29"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_options_hover.png" id="30"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_options_pressed.png" id="31"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_quit_normal.png" id="32"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_quit_hover.png" id="33"]
+[ext_resource type="Texture2D" path="res://shadowbound_menu/assets/ui/btn_quit_pressed.png" id="34"]
+[ext_resource type="PackedScene" path="res://shadowbound_menu/scenes/options_panel.tscn" id="35"]
+[ext_resource type="AudioStream" path="res://shadowbound_menu/assets/audio/rain_loop.wav" id="36"]
+[ext_resource type="AudioStream" path="res://shadowbound_menu/assets/audio/city_loop.wav" id="37"]
+[ext_resource type="AudioStream" path="res://shadowbound_menu/assets/audio/menu_music.wav" id="38"]
+[ext_resource type="AudioStream" path="res://shadowbound_menu/assets/audio/thunder.wav" id="39"]
+[ext_resource type="AudioStream" path="res://shadowbound_menu/assets/audio/hover.wav" id="40"]
+[ext_resource type="AudioStream" path="res://shadowbound_menu/assets/audio/click.wav" id="41"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="sway"]
+shader = ExtResource("1")
+shader_parameter/region = Vector4(0.3237, 0.1953, 0.4046, 0.3711)
+
+[sub_resource type="ShaderMaterial" id="shim"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="logo_m"]
+shader = ExtResource("3")
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4")
+
+[node name="WorldLayer" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="World" type="Node2D" parent="WorldLayer"]
+texture_filter = 2
+script = ExtResource("5")
+
+[node name="FarGroup" type="Node2D" parent="WorldLayer/World"]
+metadata/depth = 0.5
+
+[node name="Far" type="TextureRect" parent="WorldLayer/World/FarGroup"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1329.0
+offset_bottom = 768.0
+mouse_filter = 2
+texture = ExtResource("6")
+
+[node name="Clouds" type="TextureRect" parent="WorldLayer/World/FarGroup"]
+offset_left = 0.0
+offset_top = -10.0
+offset_right = 2865.0
+offset_bottom = 350.0
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 1
+script = ExtResource("8")
+speed = 9.0
+
+[node name="MoonGlow" type="Sprite2D" parent="WorldLayer/World/FarGroup"]
+modulate = Color(1, 1, 1, 0.6)
+material = SubResource("add")
+position = Vector2(954.0, 145.5)
+texture = ExtResource("9")
+script = ExtResource("10")
+base_alpha = 0.6
+amplitude = 0.2
+
+[node name="Neon" type="Node2D" parent="WorldLayer/World/FarGroup"]
+script = ExtResource("11")
+
+[node name="Windows" type="Node2D" parent="WorldLayer/World/FarGroup"]
+script = ExtResource("12")
+windows = PackedVector2Array(1065.0, 352.5, 928.5, 510.0, 1122.0, 525.0, 1074.0, 616.5, 1095.0, 541.5, 1057.5, 538.5, 1026.0, 636.0, 1023.0, 510.0, 1069.5, 384.0, 1254.0, 456.0, 1299.0, 457.5, 444.0, 445.5, 1029.0, 421.5, 522.0, 538.5, 418.5, 420.0, 1120.5, 495.0, 519.0, 469.5, 1170.0, 478.5)
+
+[node name="RipplesWater" type="Node2D" parent="WorldLayer/World/FarGroup"]
+script = ExtResource("13")
+zone = Rect2(711.0, 687.0, 390.0, 57.0)
+
+[node name="WaterShimmer" type="ColorRect" parent="WorldLayer/World/FarGroup"]
+offset_left = 501.0
+offset_top = 681.0
+offset_right = 1101.0
+offset_bottom = 741.0
+mouse_filter = 2
+material = SubResource("shim")
+
+[node name="TowerGroup" type="Node2D" parent="WorldLayer/World"]
+metadata/depth = 0.7
+
+[node name="Towers" type="TextureRect" parent="WorldLayer/World/TowerGroup"]
+offset_left = 189.0
+offset_top = 18.0
+offset_right = 1230.0
+offset_bottom = 528.0
+mouse_filter = 2
+texture = ExtResource("14")
+
+[node name="Beacons" type="Node2D" parent="WorldLayer/World/TowerGroup"]
+script = ExtResource("12")
+beacons = PackedVector2Array(1159.5, 28.5, 231.0, 171.0)
+
+[node name="MidFogGroup" type="Node2D" parent="WorldLayer/World"]
+metadata/depth = 0.8
+
+[node name="MidFog" type="TextureRect" parent="WorldLayer/World/MidFogGroup"]
+offset_left = 0.0
+offset_top = 330.0
+offset_right = 2865.0
+offset_bottom = 630.0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.8)
+texture = ExtResource("15")
+expand_mode = 1
+stretch_mode = 1
+script = ExtResource("8")
+speed = -6.0
+
+[node name="FGLeftGroup" type="Node2D" parent="WorldLayer/World"]
+metadata/depth = 1.0
+
+[node name="FGLeft" type="TextureRect" parent="WorldLayer/World/FGLeftGroup"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 519.0
+offset_bottom = 768.0
+mouse_filter = 2
+material = SubResource("sway")
+texture = ExtResource("16")
+
+[node name="Hero" type="TextureRect" parent="WorldLayer/World/FGLeftGroup"]
+offset_left = 294.0
+offset_top = 192.0
+offset_right = 417.0
+offset_bottom = 552.0
+mouse_filter = 2
+texture = ExtResource("17")
+
+[node name="RipplesLedge" type="Node2D" parent="WorldLayer/World/FGLeftGroup"]
+script = ExtResource("13")
+zone = Rect2(186.0, 526.5, 315.0, 21.0)
+
+[node name="LedgeShimmer" type="ColorRect" parent="WorldLayer/World/FGLeftGroup"]
+offset_left = 186.0
+offset_top = 525.0
+offset_right = 501.0
+offset_bottom = 558.0
+mouse_filter = 2
+material = SubResource("shim")
+
+[node name="FGRightGroup" type="Node2D" parent="WorldLayer/World"]
+metadata/depth = 1.12
+
+[node name="FGRight" type="TextureRect" parent="WorldLayer/World/FGRightGroup"]
+offset_left = 1098.0
+offset_top = 465.0
+offset_right = 1329.0
+offset_bottom = 768.0
+mouse_filter = 2
+texture = ExtResource("18")
+
+[node name="RipplesRoof" type="Node2D" parent="WorldLayer/World/FGRightGroup"]
+script = ExtResource("13")
+zone = Rect2(1134.0, 498.0, 117.0, 18.0)
+
+[node name="FXLayer" type="CanvasLayer" parent="."]
+layer = -5
+
+[node name="FogFront" type="TextureRect" parent="FXLayer"]
+offset_left = 0.0
+offset_top = 460.0
+offset_right = 2816.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = ExtResource("19")
+expand_mode = 1
+stretch_mode = 1
+script = ExtResource("8")
+speed = 14.0
+
+[node name="Rain" type="Node2D" parent="FXLayer"]
+script = ExtResource("20")
+
+[node name="Flash" type="ColorRect" parent="FXLayer"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("21")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Menu" type="Control" parent="UILayer"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="LogoShadow" type="TextureRect" parent="UILayer/Menu"]
+offset_left = 474.0
+offset_top = 94.0
+offset_right = 936.0
+offset_bottom = 295.0
+mouse_filter = 2
+modulate = Color(0, 0, 0, 0.55)
+texture = ExtResource("22")
+
+[node name="LogoGlow" type="TextureRect" parent="UILayer/Menu"]
+offset_left = 447.0
+offset_top = 66.0
+offset_right = 957.0
+offset_bottom = 315.0
+mouse_filter = 2
+material = SubResource("add")
+texture = ExtResource("23")
+
+[node name="Logo" type="TextureRect" parent="UILayer/Menu"]
+offset_left = 471.0
+offset_top = 90.0
+offset_right = 933.0
+offset_bottom = 291.0
+mouse_filter = 2
+material = SubResource("logo_m")
+texture = ExtResource("22")
+
+[node name="Tagline" type="TextureRect" parent="UILayer/Menu"]
+offset_left = 96.0
+offset_top = 609.0
+offset_right = 292.0
+offset_bottom = 683.0
+mouse_filter = 2
+texture = ExtResource("24")
+
+[node name="Buttons" type="Control" parent="UILayer/Menu"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="PlayButton" type="TextureButton" parent="UILayer/Menu/Buttons"]
+offset_left = 528.0
+offset_top = 327.0
+offset_right = 903.0
+offset_bottom = 417.0
+focus_mode = 2
+texture_normal = ExtResource("25")
+script = ExtResource("26")
+hover_texture = ExtResource("27")
+pressed_texture = ExtResource("28")
+pulse_phase = 0.0
+
+[node name="OptionsButton" type="TextureButton" parent="UILayer/Menu/Buttons"]
+offset_left = 528.0
+offset_top = 414.0
+offset_right = 903.0
+offset_bottom = 504.0
+focus_mode = 2
+texture_normal = ExtResource("29")
+script = ExtResource("26")
+hover_texture = ExtResource("30")
+pressed_texture = ExtResource("31")
+pulse_phase = 1.1
+
+[node name="QuitButton" type="TextureButton" parent="UILayer/Menu/Buttons"]
+offset_left = 528.0
+offset_top = 501.0
+offset_right = 903.0
+offset_bottom = 591.0
+focus_mode = 2
+texture_normal = ExtResource("32")
+script = ExtResource("26")
+hover_texture = ExtResource("33")
+pressed_texture = ExtResource("34")
+pulse_phase = 2.2
+
+[node name="OptionsLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="OptionsPanel" parent="OptionsLayer" instance=ExtResource("35")]
+
+[node name="FadeLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Fade" type="ColorRect" parent="FadeLayer"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Audio" type="Node" parent="."]
+
+[node name="Rain" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("36")
+volume_db = -8
+bus = &"Ambience"
+
+[node name="City" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("37")
+volume_db = -14
+bus = &"Ambience"
+
+[node name="Music" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("38")
+volume_db = -10
+bus = &"Music"
+
+[node name="Thunder" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("39")
+volume_db = -4
+bus = &"Ambience"
+
+[node name="Hover" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("40")
+volume_db = -10
+bus = &"SFX"
+
+[node name="Click" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("41")
+volume_db = -6
+bus = &"SFX"
