@@ -31,6 +31,10 @@ var _narration_player: AudioStreamPlayer
 var _rain_player: AudioStreamPlayer
 var _city_player: AudioStreamPlayer
 var _impact_player: AudioStreamPlayer
+var _drone_player: AudioStreamPlayer
+var _drone_playback: AudioStreamGeneratorPlayback
+var _drone_phase := 0.0
+var _drone_phase_b := 0.0
 var _narration_lines: Dictionary = {}
 
 func _ready() -> void:
@@ -149,7 +153,7 @@ func _finish() -> void:
 		return
 	_done = true
 	_save_cutscene_seen()
-	for audio_player in [_narration_player, _rain_player, _city_player, _impact_player]:
+	for audio_player in [_narration_player, _rain_player, _city_player, _impact_player, _drone_player]:
 		if is_instance_valid(audio_player):
 			audio_player.stop()
 	# Use the project's transition autoload for a clean fade into Level 1.
@@ -174,6 +178,12 @@ func _setup_cutscene_audio() -> void:
 	_rain_player = _make_audio_player("CutsceneRain", "Ambience")
 	_city_player = _make_audio_player("CutsceneCity", "Ambience")
 	_impact_player = _make_audio_player("CinematicImpact", "SFX")
+	_drone_player = _make_audio_player("CinematicDrone", "Ambience")
+	var drone_stream := AudioStreamGenerator.new()
+	drone_stream.mix_rate = 22050.0
+	drone_stream.buffer_length = 0.4
+	_drone_player.stream = drone_stream
+	_drone_player.volume_db = -24.0
 
 	_rain_player.stream = load("res://shadowbound_menu/assets/audio/rain_loop.wav") as AudioStream
 	_city_player.stream = load("res://shadowbound_menu/assets/audio/city_loop.wav") as AudioStream
@@ -214,6 +224,9 @@ func _start_atmosphere() -> void:
 		if is_instance_valid(player) and player.stream != null:
 			player.finished.connect(_restart_ambience.bind(player))
 			player.play()
+	if is_instance_valid(_drone_player):
+		_drone_player.play()
+		_drone_playback = _drone_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 
 func _restart_ambience(player: AudioStreamPlayer) -> void:
@@ -233,6 +246,29 @@ func _fade_ambience(rain_db: float, city_db: float, duration: float) -> void:
 		tw.tween_property(_rain_player, "volume_db", rain_db, duration).set_trans(Tween.TRANS_SINE)
 	if is_instance_valid(_city_player):
 		tw.tween_property(_city_player, "volume_db", city_db, duration).set_trans(Tween.TRANS_SINE)
+	if is_instance_valid(_drone_player):
+		var drone_db := -55.0 if minf(rain_db, city_db) <= -45.0 else -24.0
+		tw.tween_property(_drone_player, "volume_db", drone_db, duration).set_trans(Tween.TRANS_SINE)
+
+
+func _process(_delta: float) -> void:
+	# Procedural low drone: two quiet, slowly beating sine layers. No extra
+	# audio download is required, and the ambience bus fades it around the reveal.
+	if not is_instance_valid(_drone_playback):
+		return
+	var available := _drone_playback.get_frames_available()
+	if available <= 0:
+		return
+	var buffer := PackedVector2Array()
+	buffer.resize(available)
+	var rate := 22050.0
+	for i in range(available):
+		var sample := sin(_drone_phase) * 0.58 + sin(_drone_phase_b) * 0.24
+		var value := sample * 0.075
+		buffer[i] = Vector2(value, value)
+		_drone_phase = fposmod(_drone_phase + TAU * 42.0 / rate, TAU)
+		_drone_phase_b = fposmod(_drone_phase_b + TAU * 56.5 / rate, TAU)
+	_drone_playback.push_buffer(buffer)
 
 
 func _chapter(text: String) -> void:
