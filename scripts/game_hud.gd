@@ -28,7 +28,7 @@ func _build_hud() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	var health_panel := _make_panel(Vector2(24, 22), Vector2(300, 108))
+	var health_panel := _make_panel(Vector2(24, 22), Vector2(300, 154))
 	_root.add_child(health_panel)
 	var health_stack := VBoxContainer.new()
 	health_stack.add_theme_constant_override("separation", 8)
@@ -48,10 +48,10 @@ func _build_hud() -> void:
 	health_stack.add_child(_health_bar)
 
 	var ability_stack := VBoxContainer.new()
-	ability_stack.position = Vector2(24, 138)
-	ability_stack.add_theme_constant_override("separation", 3)
+	ability_stack.name = "AbilityCooldowns"
+	ability_stack.add_theme_constant_override("separation", 2)
 	ability_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(ability_stack)
+	health_stack.add_child(ability_stack)
 
 	var shadow_bar: Control = AbilityBar.new()
 	shadow_bar.set("title", "SHADOW")
