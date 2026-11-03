@@ -1,0 +1,505 @@
+{
+  "voice": "am_onyx",
+  "base_speed": 0.85,
+  "sample_rate": 24000,
+  "note": "The ZIP contains the voice generator and annotated script, not rendered narration WAVs. Run generate_narration.py to create the 56 synchronized cue files.",
+  "sections": [
+    {
+      "id": "01_the_courier",
+      "title": "1. THE COURIER",
+      "speed_multiplier": 1,
+      "lines": [
+        {
+          "id": "line_001",
+          "caption": "But this story begins with an ordinary young man.",
+          "voice": "But this story begins with an ordinary young man.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_002",
+          "caption": "A delivery boy.",
+          "voice": "A delivery boy.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_003",
+          "caption": "Every night, he takes to the streets, carrying parcels through a city that has forgotten what freedom feels like.",
+          "voice": "Every night, he takes to the streets, carrying parcels through a city that has forgotten what freedom feels like.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_004",
+          "caption": "Until one night...",
+          "voice": "Until one night...",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_005",
+          "caption": "Everything changes.",
+          "voice": "Everything changes.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_006",
+          "caption": "Two criminals steal his delivery and disappear into a dark alley.",
+          "voice": "Two criminals steal his delivery and disappear into a dark alley.",
+          "pause": "",
+          "pause_seconds": 0.35,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_007",
+          "caption": "Determined to recover the package, he follows them.",
+          "voice": "Determined to recover the package, he follows them.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_008",
+          "caption": "But he doesn't realize...",
+          "voice": "But he doesn't realize...",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_009",
+          "caption": "He's walking straight into a trap.",
+          "voice": "He's walking straight into a trap.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        }
+      ]
+    },
+    {
+      "id": "02_the_ambush",
+      "title": "2. THE AMBUSH",
+      "speed_multiplier": 1,
+      "lines": [
+        {
+          "id": "line_010",
+          "caption": "Out of the darkness, a group of thugs surrounds him.",
+          "voice": "Out of the darkness, a group of thugs surrounds him.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_011",
+          "caption": "He tries to fight back.",
+          "voice": "He tries to fight back.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_012",
+          "caption": "But he's outnumbered.",
+          "voice": "But he's outnumbered.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_013",
+          "caption": "And with every passing moment, his strength begins to fade.",
+          "voice": "And with every passing moment, his strength begins to fade.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_014",
+          "caption": "Then...",
+          "voice": "Then...",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_015",
+          "caption": "Something awakens.",
+          "voice": "Something awakens.",
+          "pause": "hold 2-3 seconds",
+          "pause_seconds": 3,
+          "line_speed_multiplier": 1
+        }
+      ]
+    },
+    {
+      "id": "03_the_awakening",
+      "title": "3. THE AWAKENING",
+      "speed_multiplier": 0.95,
+      "lines": [
+        {
+          "id": "line_016",
+          "caption": "His shadow begins to move.",
+          "voice": "His shadow begins to move.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_017",
+          "caption": "It rises...",
+          "voice": "It rises...",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_018",
+          "caption": "And merges with his body.",
+          "voice": "And merges with his body.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_019",
+          "caption": "An unknown force surges through him.",
+          "voice": "An unknown force surges through him.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_020",
+          "caption": "His instincts take over. Every attack is blocked. A power he never knew existed has finally awakened.",
+          "voice": "His instincts take over. Every attack is blocked. A power he never knew existed has finally awakened.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_021",
+          "caption": "He is no longer an ordinary human.",
+          "voice": "He is no longer an ordinary human.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_022",
+          "caption": "He has become...",
+          "voice": "He has become...",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_023",
+          "caption": "A SHADOW-BOUND.",
+          "voice": "A Shadow-Bound.",
+          "pause": "hold 2-3 seconds",
+          "pause_seconds": 3,
+          "line_speed_multiplier": 0.85
+        },
+        {
+          "id": "line_024",
+          "caption": "The thugs stand frozen in fear.",
+          "voice": "The thugs stand frozen in fear.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_025",
+          "caption": "And then...",
+          "voice": "And then...",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_026",
+          "caption": "They run.",
+          "voice": "They run.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        }
+      ]
+    },
+    {
+      "id": "04_the_blood_red_sky",
+      "title": "4. THE BLOOD-RED SKY",
+      "speed_multiplier": 0.97,
+      "lines": [
+        {
+          "id": "line_027",
+          "caption": "But this awakening comes at a price.",
+          "voice": "But this awakening comes at a price.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_028",
+          "caption": "Above the city, the sky turns blood-red.",
+          "voice": "Above the city, the sky turns blood-red.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_029",
+          "caption": "A warning.",
+          "voice": "A warning.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_030",
+          "caption": "A sign that a Shadow-Bound has emerged.",
+          "voice": "A sign that a Shadow-Bound has emerged.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_031",
+          "caption": "And somewhere in the shadows of the government...",
+          "voice": "And somewhere in the shadows of the government...",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_032",
+          "caption": "They have detected him.",
+          "voice": "They have detected him.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_033",
+          "caption": "Now, he is being hunted.",
+          "voice": "Now, he is being hunted.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        }
+      ]
+    },
+    {
+      "id": "05_the_governments_secret",
+      "title": "5. THE GOVERNMENT'S SECRET",
+      "speed_multiplier": 1,
+      "lines": [
+        {
+          "id": "line_034",
+          "caption": "For years, the government has been hiding the truth.",
+          "voice": "For years, the government has been hiding the truth.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_035",
+          "caption": "Shadow-Bound individuals are captured.",
+          "voice": "Shadow-Bound individuals are captured.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_036",
+          "caption": "Their powers are extracted.",
+          "voice": "Their powers are extracted.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_037",
+          "caption": "And their abilities are used to create powerful clones... weapons designed for human warfare.",
+          "voice": "And their abilities are used to create powerful clones... weapons designed for human warfare.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_038",
+          "caption": "People are disappearing.",
+          "voice": "People are disappearing.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_039",
+          "caption": "Experiments are taking place in secret laboratories.",
+          "voice": "Experiments are taking place in secret laboratories.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_040",
+          "caption": "And the government will do anything to protect its greatest secret.",
+          "voice": "And the government will do anything to protect its greatest secret.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        }
+      ]
+    },
+    {
+      "id": "06_the_rebellion",
+      "title": "6. THE REBELLION",
+      "speed_multiplier": 1.03,
+      "lines": [
+        {
+          "id": "line_041",
+          "caption": "But the young courier discovers the truth.",
+          "voice": "But the young courier discovers the truth.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_042",
+          "caption": "And he refuses to become another prisoner of the regime.",
+          "voice": "And he refuses to become another prisoner of the regime.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_043",
+          "caption": "What began as an ordinary delivery...",
+          "voice": "What began as an ordinary delivery...",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_044",
+          "caption": "Has become a fight against an entire government.",
+          "voice": "Has become a fight against an entire government.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_045",
+          "caption": "He will rescue those who were captured.",
+          "voice": "He will rescue those who were captured.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_046",
+          "caption": "He will destroy the laboratories.",
+          "voice": "He will destroy the laboratories.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_047",
+          "caption": "And he will expose the truth buried beneath the city's darkness.",
+          "voice": "And he will expose the truth buried beneath the city's darkness.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_048",
+          "caption": "Because this time...",
+          "voice": "Because this time...",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_049",
+          "caption": "The shadows will not serve the government.",
+          "voice": "The shadows will not serve the government.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_050",
+          "caption": "They will rise against it.",
+          "voice": "They will rise against it.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        }
+      ]
+    },
+    {
+      "id": "07_final_title_reveal",
+      "title": "7. FINAL TITLE REVEAL",
+      "speed_multiplier": 0.92,
+      "lines": [
+        {
+          "id": "line_051",
+          "caption": "One young man.",
+          "voice": "One young man.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_052",
+          "caption": "One awakened power.",
+          "voice": "One awakened power.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_053",
+          "caption": "One government hiding the truth.",
+          "voice": "One government hiding the truth.",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_054",
+          "caption": "This is not just a story about survival.",
+          "voice": "This is not just a story about survival.",
+          "pause": "pause",
+          "pause_seconds": 1.1,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_055",
+          "caption": "This...",
+          "voice": "This...",
+          "pause": "long pause",
+          "pause_seconds": 2,
+          "line_speed_multiplier": 1
+        },
+        {
+          "id": "line_056",
+          "caption": "IS SHADOW DELIVERY.",
+          "voice": "Is Shadow Delivery.",
+          "pause": "hold 2-3 seconds",
+          "pause_seconds": 3,
+          "line_speed_multiplier": 0.82
+        }
+      ]
+    }
+  ]
+}

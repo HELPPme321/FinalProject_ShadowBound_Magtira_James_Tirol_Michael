@@ -15,8 +15,10 @@ const GROUND := 292.0
 
 signal advanced
 
+var camera_rig: Node2D
 var world: Node2D
 var caption: Label
+var chapter_label: Label
 var fade: ColorRect
 var flash: ColorRect
 var dim: ColorRect
@@ -25,11 +27,20 @@ var _typing: Tween
 var _hold_tween: Tween
 var _holding := false
 var _done := false
+var _narration_player: AudioStreamPlayer
+var _rain_player: AudioStreamPlayer
+var _city_player: AudioStreamPlayer
+var _impact_player: AudioStreamPlayer
+var _narration_lines: Dictionary = {}
 
 func _ready() -> void:
+	camera_rig = Node2D.new()
+	camera_rig.name = "CinematicCamera"
+	add_child(camera_rig)
 	world = Node2D.new()
-	world.scale = Vector2(2.0, 2.0) # Cutscene shots are authored at 640x360; the current game viewport is 1280x720.
-	add_child(world)
+	world.name = "WorldArt"
+	world.scale = Vector2(2.0, 2.0) # 640x360 artwork, scaled for the 1280x720 viewport.
+	camera_rig.add_child(world)
 
 	var fl := CanvasLayer.new()
 	fl.layer = 5
@@ -50,7 +61,10 @@ func _ready() -> void:
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.add_theme_font_size_override("font_size", 15)
+	caption.add_theme_font_size_override("font_size", 14)
+	caption.add_theme_color_override("font_color", Color("#edf2fa"))
+	caption.add_theme_color_override("font_outline_color", Color("#05070d"))
+	caption.add_theme_constant_override("outline_size", 3)
 	ui.add_child(caption)
 	var hint := Label.new()
 	hint.text = "SPACE: next    ESC: skip"
@@ -58,6 +72,16 @@ func _ready() -> void:
 	hint.add_theme_font_size_override("font_size", 10)
 	hint.modulate = Color(1, 1, 1, 0.45)
 	ui.add_child(hint)
+	chapter_label = Label.new()
+	chapter_label.name = "ChapterLabel"
+	chapter_label.position = Vector2(24, 8)
+	chapter_label.size = Vector2(W - 220, 18)
+	chapter_label.add_theme_font_size_override("font_size", 9)
+	chapter_label.add_theme_color_override("font_color", Color("#a8b8cf"))
+	chapter_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	chapter_label.add_theme_constant_override("outline_size", 2)
+	chapter_label.modulate.a = 0.0
+	ui.add_child(chapter_label)
 
 	title_layer = CanvasLayer.new()
 	title_layer.layer = 12
@@ -69,10 +93,13 @@ func _ready() -> void:
 	top.scale = Vector2(2.0, 2.0)
 	add_child(top)
 	fade = Art.rect(top, Vector2.ZERO, Vector2(W, H), Color(0, 0, 0, 1))
+	_setup_cutscene_audio()
+	_load_narration_manifest()
 
 	call_deferred("_play")
 
 func _play() -> void:
+	_start_atmosphere()
 	await _shot_bedroom()
 	await _shot_street()
 	await _shot_alley()
@@ -122,6 +149,9 @@ func _finish() -> void:
 		return
 	_done = true
 	_save_cutscene_seen()
+	for audio_player in [_narration_player, _rain_player, _city_player, _impact_player]:
+		if is_instance_valid(audio_player):
+			audio_player.stop()
 	# Use the project's transition autoload for a clean fade into Level 1.
 	await SceneTransition.transition_to_scene(NEXT_SCENE)
 
@@ -137,6 +167,131 @@ func _save_cutscene_seen() -> void:
 	if save_error != OK:
 		push_warning("Could not save cutscene progress to %s." % SETTINGS_PATH)
 
+
+
+func _setup_cutscene_audio() -> void:
+	_narration_player = _make_audio_player("Narration", "Master")
+	_rain_player = _make_audio_player("CutsceneRain", "Ambience")
+	_city_player = _make_audio_player("CutsceneCity", "Ambience")
+	_impact_player = _make_audio_player("CinematicImpact", "SFX")
+
+	_rain_player.stream = load("res://shadowbound_menu/assets/audio/rain_loop.wav") as AudioStream
+	_city_player.stream = load("res://shadowbound_menu/assets/audio/city_loop.wav") as AudioStream
+	_impact_player.stream = load("res://shadowbound_menu/assets/audio/thunder.wav") as AudioStream
+	_impact_player.volume_db = -17.0
+	_rain_player.volume_db = -31.0
+	_city_player.volume_db = -39.0
+
+
+func _make_audio_player(node_name: String, bus_name: String) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.name = node_name
+	if AudioServer.get_bus_index(bus_name) >= 0:
+		player.bus = bus_name
+	else:
+		player.bus = "Master"
+	add_child(player)
+	return player
+
+
+func _load_narration_manifest() -> void:
+	var manifest_path := "res://cutscene/narration/narration_lines.json"
+	if not FileAccess.file_exists(manifest_path):
+		push_warning("Narration manifest missing; the cutscene will use timed subtitles.")
+		return
+	var manifest_text := FileAccess.get_file_as_string(manifest_path)
+	var parsed: Variant = JSON.parse_string(manifest_text)
+	if not (parsed is Dictionary):
+		push_warning("Narration manifest is invalid; the cutscene will use timed subtitles.")
+		return
+	for section in parsed.get("sections", []):
+		for line in section.get("lines", []):
+			_narration_lines[str(line.get("caption", ""))] = line
+
+
+func _start_atmosphere() -> void:
+	for player in [_rain_player, _city_player]:
+		if is_instance_valid(player) and player.stream != null:
+			player.finished.connect(_restart_ambience.bind(player))
+			player.play()
+
+
+func _restart_ambience(player: AudioStreamPlayer) -> void:
+	if not _done and is_instance_valid(player) and player.stream != null:
+		player.play()
+
+
+func _play_impact() -> void:
+	if is_instance_valid(_impact_player) and _impact_player.stream != null:
+		_impact_player.stop()
+		_impact_player.play()
+
+
+func _fade_ambience(rain_db: float, city_db: float, duration: float) -> void:
+	var tw := create_tween().set_parallel(true)
+	if is_instance_valid(_rain_player):
+		tw.tween_property(_rain_player, "volume_db", rain_db, duration).set_trans(Tween.TRANS_SINE)
+	if is_instance_valid(_city_player):
+		tw.tween_property(_city_player, "volume_db", city_db, duration).set_trans(Tween.TRANS_SINE)
+
+
+func _chapter(text: String) -> void:
+	if not is_instance_valid(chapter_label):
+		return
+	chapter_label.text = text
+	chapter_label.modulate.a = 0.0
+	chapter_label.position.x = 12.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(chapter_label, "modulate:a", 0.92, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(chapter_label, "position:x", 24.0, 0.45).set_trans(Tween.TRANS_SINE)
+
+
+func _camera_reset() -> void:
+	if is_instance_valid(camera_rig):
+		camera_rig.position = Vector2.ZERO
+		camera_rig.scale = Vector2.ONE
+
+
+func _camera_push(factor: float, duration: float) -> void:
+	if not is_instance_valid(camera_rig):
+		return
+	var safe_factor := clampf(factor, 0.94, 1.15)
+	var center := Vector2(W, H) # actual 1280x720 viewport center
+	var target_position := center - center * safe_factor
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(camera_rig, "scale", Vector2.ONE * safe_factor, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(camera_rig, "position", target_position, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _title_card_show(text: String, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(0, 110)
+	label.size = Vector2(W, 80)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 10)
+	label.pivot_offset = Vector2(W / 2.0, 40)
+	label.modulate.a = 0.0
+	label.scale = Vector2(1.35, 1.35)
+	title_layer.add_child(label)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(label, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(label, "scale", Vector2.ONE, 0.65).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return label
+
+
+func _title_card_hide(label: Label, hold_time: float) -> void:
+	if not is_instance_valid(label):
+		return
+	await _wait(hold_time)
+	var tw := create_tween()
+	tw.tween_property(label, "modulate:a", 0.0, 0.6)
+	await tw.finished
+	label.queue_free()
 
 func _wait(sec: float) -> void:
 	var tw := create_tween()
@@ -158,10 +313,37 @@ func _hold(sec: float) -> void:
 func _say(text: String) -> void:
 	caption.text = text
 	caption.visible_ratio = 0.0
-	_typing = create_tween()
-	_typing.tween_property(caption, "visible_ratio", 1.0, float(text.length()) * 0.03)
-	await _typing.finished
-	await _hold(0.9 + float(text.length()) * 0.02)
+	caption.modulate.a = 0.0
+	var cue: Dictionary = _narration_lines.get(text, {})
+	var line_id := str(cue.get("id", ""))
+	var pause_seconds := float(cue.get("pause_seconds", 1.0))
+	var line_path := "res://cutscene/narration/audio/lines/%s.wav" % line_id
+	var narration_stream: AudioStream = null
+	if not line_id.is_empty() and FileAccess.file_exists(line_path):
+		narration_stream = ResourceLoader.load(line_path) as AudioStream
+
+	var fade_in := create_tween()
+	fade_in.tween_property(caption, "modulate:a", 1.0, 0.16)
+	if narration_stream != null and is_instance_valid(_narration_player):
+		_narration_player.stream = narration_stream
+		_narration_player.play()
+		var speech_duration := maxf(narration_stream.get_length(), 0.5)
+		var reveal_duration := clampf(speech_duration * 0.68, 0.5, 3.6)
+		_typing = create_tween()
+		_typing.tween_property(caption, "visible_ratio", 1.0, reveal_duration)
+		await _typing.finished
+		await _narration_player.finished
+		await _hold(pause_seconds)
+	else:
+		# The ZIP contains the Kokoro generator, not the rendered WAVs. This
+		# fallback keeps subtitle pacing usable until those cue files are generated.
+		var word_count := maxi(text.split(" ", false).size(), 1)
+		var read_duration := maxf(1.8, float(word_count) / 2.65)
+		var reveal_duration := clampf(read_duration * 0.72, 0.6, 3.2)
+		_typing = create_tween()
+		_typing.tween_property(caption, "visible_ratio", 1.0, reveal_duration)
+		await _typing.finished
+		await _hold(maxf(0.0, read_duration - reveal_duration) + pause_seconds)
 
 # Show a line without waiting. Use when the picture keeps moving under the text.
 func _say_now(text: String) -> void:
@@ -178,6 +360,7 @@ func _fade_to(a: float, t: float) -> void:
 
 func _scene_start() -> void:
 	fade.color.a = 1.0
+	_camera_reset()
 	_clear()
 
 func _clear() -> void:
@@ -206,29 +389,8 @@ func _dim_to(a: float, t: float) -> Tween:
 	return tw
 
 func _title_card(text: String, size: int, color: Color, hold_time: float) -> void:
-	var l := Label.new()
-	l.text = text
-	l.position = Vector2(0, 110)
-	l.size = Vector2(W, 80)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 10)
-	l.pivot_offset = Vector2(W / 2.0, 40)
-	l.modulate.a = 0.0
-	l.scale = Vector2(1.5, 1.5)
-	title_layer.add_child(l)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(l, "modulate:a", 1.0, 0.4)
-	tw.tween_property(l, "scale", Vector2.ONE, 0.4)
-	await tw.finished
-	await _wait(hold_time)
-	var out := create_tween()
-	out.tween_property(l, "modulate:a", 0.0, 0.5)
-	await out.finished
-	l.queue_free()
+	var label := _title_card_show(text, size, color)
+	await _title_card_hide(label, hold_time)
 
 # ---------------------------------------------------------------- actors
 
@@ -303,6 +465,8 @@ func _red_city(red_alpha: float) -> Node2D:
 
 func _shot_bedroom() -> void:
 	_scene_start()
+	_chapter("01  /  THE COURIER")
+	_camera_push(1.025, 7.0)
 	Art.gradient(world, Color("0a0c14"), Color("141826"))
 	Art.rect(world, Vector2(400, 60), Vector2(160, 120), Color("1b2347"))
 	Art.city(world, 3, 180.0, 12.0, 50.0, Color("0b0e1f"), Color("ffd27a"), 400.0, 560.0, 0.0)
@@ -327,12 +491,12 @@ func _shot_bedroom() -> void:
 	Art.rect(world, Vector2(604, 222), Vector2(4, 6), Color("4a4f6a"))
 
 	await _fade_to(0.0, 1.0)
-	await _say("Night. The city sleeps beneath its government's watchful eyes.")
+	await _say("But this story begins with an ordinary young man.")
 	var boy := _boy(Vector2(210.0, GROUND), true)
 	boy.modulate.a = 0.0
 	var appear := create_tween()
 	appear.tween_property(boy, "modulate:a", 1.0, 1.2)
-	await _say("A young delivery boy wakes. His shift is about to begin.")
+	await _say("A delivery boy.")
 	_anim(boy, "walk")
 	var walk := create_tween()
 	walk.tween_property(boy, "position:x", 520.0, 3.2)
@@ -342,6 +506,8 @@ func _shot_bedroom() -> void:
 
 func _shot_street() -> void:
 	_scene_start()
+	_chapter("01  /  THE COURIER")
+	_camera_push(1.035, 7.5)
 	Art.gradient(world, Color("070916"), Color("1a2040"))
 	Art.city(world, 7, 255.0, 70.0, 170.0, Color("0d1126"), Color("4a5080"), -20.0, 660.0, 200.0)
 	Art.city(world, 9, 275.0, 40.0, 110.0, Color("080a18"), Color("c9a24a"), -20.0, 660.0, 200.0)
@@ -356,9 +522,11 @@ func _shot_street() -> void:
 	await _fade_to(0.0, 0.8)
 	var w := create_tween()
 	w.tween_property(boy, "position:x", 300.0, 3.5)
-	await _say("He collects the parcel and walks the empty streets. Nobody asks what is inside.")
+	await _say("Every night, he takes to the streets, carrying parcels through a city that has forgotten what freedom feels like.")
 	await _join(w)
 	_anim(boy, "idle")
+	await _say("Until one night...")
+	await _say("Everything changes.")
 
 	var t1: Node2D = Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
 	var t2: Node2D = Art.person(world, Color(0.015, 0.015, 0.03), 2.0, true, Color(0, 0, 0, 0), Color(0, 0, 0, 0)) as Node2D
@@ -379,16 +547,21 @@ func _shot_street() -> void:
 	var a2 := create_tween().set_parallel(true)
 	a2.tween_property(t1, "position:x", 800.0, 1.6)
 	a2.tween_property(t2, "position:x", 860.0, 1.9)
-	await _say("Two criminals snatch his parcel and flee into a dark alley.")
+	await _say("Two criminals steal his delivery and disappear into a dark alley.")
 	_face(boy, true)
 	_anim(boy, "walk", 1.8)
 	var chase := create_tween()
 	chase.tween_property(boy, "position:x", 760.0, 2.6)
-	await _wait(1.5)
+	await _say("Determined to recover the package, he follows them.")
+	await _say("But he doesn't realize...")
+	await _say("He's walking straight into a trap.")
 	await _fade_to(1.0, 0.7)
 
 func _shot_alley() -> void:
 	_scene_start()
+	_chapter("02  /  THE AMBUSH")
+	_camera_push(1.075, 4.5)
+	_fade_ambience(-34.0, -42.0, 1.0)
 	Art.gradient(world, Color("020205"), Color("0a0910"))
 	Art.city(world, 11, 300.0, 230.0, 300.0, Color("06070d"), Color("1b1d33"), -20.0, 660.0, 100.0)
 	for fx in [70.0, 210.0, 390.0, 530.0]:
@@ -429,7 +602,7 @@ func _shot_alley() -> void:
 	Art.face(t1, false)
 	Art.face(t2, false)
 	_anim(boy, "idle")
-	await _say("He chases them down the alley... straight into a trap.")
+	# The chase resolves into the ambush; the narration cue is already on the street shot.
 
 	var l1 := _thug(80.0, true, false)
 	var l2 := _thug(170.0, true, false)
@@ -442,7 +615,7 @@ func _shot_alley() -> void:
 	_dim_to(0.35, 1.0)
 	await _wait(0.9)
 	var attackers: Array = [l1, r1, l2, t1, r2, t2]
-	await _say("A gang of thugs closes in. They beat him for fun.")
+	await _say("Out of the darkness, a group of thugs surrounds him.")
 
 	var close_in := create_tween().set_parallel(true)
 	close_in.tween_property(l1, "position:x", boy.position.x - 60.0, 0.9)
@@ -457,10 +630,17 @@ func _shot_alley() -> void:
 	for i in 8:
 		hits.tween_callback(_hit.bind(boy, attackers[i % attackers.size()] as Node2D))
 		hits.tween_interval(0.5)
-	await _wait(4.2)
-	hits.kill()
+	await _say("He tries to fight back.")
+	await _say("But he's outnumbered.")
+	await _say("And with every passing moment, his strength begins to fade.")
+	await _say("Then...")
+	_fade_ambience(-55.0, -55.0, 1.8)
+	if hits.is_running():
+		hits.kill()
 	create_tween().tween_property(boy.get_node("Sprite"), "self_modulate", Color(0.6, 0.6, 0.7), 0.6)
 	_silence()
+	await _say("Something awakens.")
+	_fade_ambience(-48.0, -48.0, 1.4)
 	_stash_alley(boy, attackers)
 
 # Alley actors are handed to the next shot through meta on the world node.
@@ -484,6 +664,8 @@ func _hit(boy: Node2D, att: Node2D) -> void:
 
 func _shot_awakening() -> void:
 	# Continues in the alley. No scene reset.
+	_chapter("03  /  THE AWAKENING")
+	_camera_push(1.12, 3.2)
 	var boy := world.get_meta("boy") as Node2D
 	var attackers := world.get_meta("attackers") as Array
 	boy.position.x = 330.0
@@ -495,7 +677,7 @@ func _shot_awakening() -> void:
 		await _wait(0.3)
 		_dim_to(0.35, 0.3)
 		await _wait(0.5)
-	await _say("As he struggles, his shadow merges with his body.")
+	await _say("His shadow begins to move.")
 
 	# shadow lies on the floor, then rises into him
 	var sh := ACTOR.instantiate() as Node2D
@@ -510,10 +692,12 @@ func _shot_awakening() -> void:
 	fade_in.tween_method(func(v: float) -> void: smat.set_shader_parameter("tint", Color(0.0, 0.0, 0.0, v)), 0.0, 0.9, 0.8)
 	await _join(fade_in)
 	_shake(2.0, 0.6)
+	await _say("It rises...")
 	var rise := create_tween().set_parallel(true)
 	rise.tween_property(sh, "scale:y", 2.0, 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	rise.tween_method(func(v: float) -> void: smat.set_shader_parameter("tint", Color(0.35 * v, 0.1 * v, 0.9 * v, 0.9)), 0.0, 1.0, 1.4)
 	await _join(rise)
+	await _say("And merges with his body.")
 
 	# merge
 	sh.queue_free()
@@ -526,29 +710,33 @@ func _shot_awakening() -> void:
 	rtw.tween_property(rg, "scale", Vector2(16, 16), 0.7)
 	rtw.tween_property(rg, "modulate:a", 0.0, 0.7)
 	rtw.chain().tween_callback(rg.queue_free)
+	await _say("An unknown force surges through him.")
 	for att in attackers:
 		var a2 := att as Node2D
 		var push := signf(a2.position.x - boy.position.x)
 		create_tween().tween_property(a2, "position:x", a2.position.x + push * 90.0, 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	_dim_to(0.15, 0.8)
-	await _title_card("SHADOW-BOUND", 44, Color(0.78, 0.55, 1.0), 1.0)
-
-	await _say("Immense strength awakens. He blocks every blow, and feels more alive than ever.")
-	# blocked strikes
+	# Blocked strikes now land under the narration instead of before it.
 	var strikes := create_tween()
 	for i in 4:
 		strikes.tween_callback(_strike.bind(boy, attackers[i] as Node2D))
 		strikes.tween_interval(0.9)
-	await _wait(3.8)
-
-	await _say("Terrified, the thugs flee.")
+	await _say("His instincts take over. Every attack is blocked. A power he never knew existed has finally awakened.")
+	await _say("He is no longer an ordinary human.")
+	await _say("He has become...")
+	var bound_title := _title_card_show("SHADOW-BOUND", 44, Color(0.78, 0.55, 1.0))
+	_play_impact()
+	_title_card_hide(bound_title, 3.0)
+	await _say("A SHADOW-BOUND.")
+	await _say("The thugs stand frozen in fear.")
+	await _say("And then...")
 	for att in attackers:
 		var a3 := att as Node2D
 		var away := signf(a3.position.x - boy.position.x)
 		Art.face(a3, away > 0.0)
 		Art.run_cycle(a3, 0.14)
 		create_tween().tween_property(a3, "position:x", boy.position.x + away * 520.0, 1.5)
-	await _wait(1.8)
+	await _say("They run.")
 	await _fade_to(1.0, 0.8)
 
 func _strike(boy: Node2D, att: Node2D) -> void:
@@ -569,11 +757,16 @@ func _block_spark(boy: Node2D, side: float) -> void:
 
 func _shot_red_sky() -> void:
 	_scene_start()
+	_chapter("04  /  THE BLOOD-RED SKY")
+	_camera_push(1.055, 6.0)
+	_fade_ambience(-31.0, -37.0, 1.5)
 	var red := _red_city(0.0)
 	var boy := _boy(Vector2(230.0, GROUND), true)
 	Art.add_aura(boy, 0.5)
 	await _fade_to(0.0, 0.8)
-	await _say("Suddenly, the sky turns blood-red.")
+	await _say("But this awakening comes at a price.")
+	await _say("Above the city, the sky turns blood-red.")
+	_play_impact()
 	var sky := create_tween()
 	sky.tween_property(red, "modulate:a", 1.0, 2.5)
 	_shake(3.0, 2.5)
@@ -584,11 +777,17 @@ func _shot_red_sky() -> void:
 		tw.tween_property(rg, "modulate:a", 0.0, 1.8)
 		tw.chain().tween_callback(rg.queue_free)
 		await _wait(0.8)
-	await _say("Someone has awakened their shadow power. Someone has become Shadow-Bound.")
+	await _say("A warning.")
+	await _say("A sign that a Shadow-Bound has emerged.")
+	await _say("And somewhere in the shadows of the government...")
+	await _say("They have detected him.")
+	await _say("Now, he is being hunted.")
 	await _fade_to(1.0, 0.8)
 
 func _shot_government() -> void:
 	_scene_start()
+	_chapter("05  /  THE GOVERNMENT'S SECRET")
+	_camera_push(1.035, 4.5)
 	Art.gradient(world, Color("030608"), Color("07121a"))
 	Art.rect(world, Vector2(0, GROUND), Vector2(W, 80), Color("04080c"))
 	# big screen
@@ -636,7 +835,8 @@ func _shot_government() -> void:
 	at.tween_property(alert, "color:a", 0.0, 0.4)
 
 	await _fade_to(0.0, 0.8)
-	await _say("The government detects the phenomenon... and hunts him down.")
+	await _say("For years, the government has been hiding the truth.")
+	await _say("Shadow-Bound individuals are captured.")
 	_shake(3.0, 0.4)
 	await _fade_to(1.0, 0.8)
 
@@ -680,34 +880,45 @@ func _build_lab() -> Dictionary:
 
 func _shot_lab() -> void:
 	_scene_start()
+	_chapter("05  /  THE GOVERNMENT'S SECRET")
+	_camera_push(1.045, 6.0)
 	var lab := _build_lab()
 	world.set_meta("lab", lab)
 	var boy := _boy(Vector2(70.0, GROUND), true)
 	Art.add_aura(boy, 0.5)
 	world.set_meta("boy", boy)
 	await _fade_to(0.0, 0.8)
-	await _say("Behind its authoritarian rule, the government secretly captures Shadow-Bound individuals.")
-	await _say("It drains their powers...")
-	await _say("...and uses them to create powerful clones for human warfare.")
+	await _say("Their powers are extracted.")
+	await _say("And their abilities are used to create powerful clones... weapons designed for human warfare.")
+	await _say("People are disappearing.")
+	await _say("Experiments are taking place in secret laboratories.")
+	await _say("And the government will do anything to protect its greatest secret.")
 	_shake(3.0, 0.3)
 	await _wait(0.4)
 
 func _shot_rebellion() -> void:
 	# Continues in the lab. No scene reset.
+	_chapter("06  /  THE REBELLION")
+	_camera_push(1.015, 5.0)
+	_fade_ambience(-29.0, -34.0, 1.5)
 	var lab := world.get_meta("lab") as Dictionary
 	var boy := world.get_meta("boy") as Node2D
 	var tubes := lab["tubes"] as Array
 	var captives := lab["captives"] as Array
-	await _say("After uncovering the conspiracy, he rebels against the regime.")
+	await _say("But the young courier discovers the truth.")
+	await _say("And he refuses to become another prisoner of the regime.")
 	var alarm: ColorRect = Art.rect(world, Vector2.ZERO, Vector2(W, H), Color(1, 0, 0, 0)) as ColorRect
 	var at := create_tween().set_loops()
 	at.tween_property(alarm, "color:a", 0.18, 0.3)
 	at.tween_property(alarm, "color:a", 0.0, 0.3)
 
+	await _say("What began as an ordinary delivery...")
 	_anim(boy, "walk", 1.6)
 	var run := create_tween()
 	run.tween_property(boy, "position:x", 330.0, 2.6)
-	# free each captive as he passes
+	await _say("Has become a fight against an entire government.")
+	await _say("He will rescue those who were captured.")
+	# Free each captive on the promise to rescue them.
 	for i in 4:
 		var tube := tubes[i] as ColorRect
 		var cap := captives[i] as Node2D
@@ -717,12 +928,13 @@ func _shot_rebellion() -> void:
 		Art.face(cap, false)
 		Art.run_cycle(cap, 0.14)
 		create_tween().tween_property(cap, "position:x", -80.0, 1.8)
-		if i == 0:
-			_say_now("He frees the captured Shadow-Bound...")
 	await _join(run)
 	_anim(boy, "idle")
-	await _hold(1.2)
-	await _say("...and destroys the secret laboratories.")
+	await _say("He will destroy the laboratories.")
+	await _say("And he will expose the truth buried beneath the city's darkness.")
+	await _say("Because this time...")
+	await _say("The shadows will not serve the government.")
+	await _say("They will rise against it.")
 	for i in 5:
 		_boom(Vector2(randf_range(120.0, 600.0), randf_range(120.0, 270.0)))
 		await _wait(0.35)
@@ -755,11 +967,20 @@ func _boom(pos: Vector2) -> void:
 
 func _shot_title() -> void:
 	_scene_start()
+	_chapter("07  /  FINAL TITLE REVEAL")
+	_camera_push(1.06, 5.0)
 	_red_city(1.0)
 	var boy := _boy(Vector2(380.0, GROUND), false)
 	Art.add_aura(boy, 0.6)
 	_anim(boy, "idle")
 	await _fade_to(0.0, 1.2)
-	await _title_card("SHADOW DELIVERY", 46, Color(0.9, 0.85, 1.0), 2.2)
-	await _say("An ordinary delivery boy. A rebel against the regime.")
+	await _say("One young man.")
+	await _say("One awakened power.")
+	await _say("One government hiding the truth.")
+	await _say("This is not just a story about survival.")
+	await _say("This...")
+	var final_title := _title_card_show("SHADOW DELIVERY", 46, Color(0.9, 0.85, 1.0))
+	_play_impact()
+	_title_card_hide(final_title, 4.0)
+	await _say("IS SHADOW DELIVERY.")
 	await _fade_to(1.0, 1.0)
