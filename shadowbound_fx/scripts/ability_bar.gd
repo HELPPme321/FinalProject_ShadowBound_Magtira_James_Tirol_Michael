@@ -17,7 +17,7 @@ var _tex := {}
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	custom_minimum_size = Vector2(maxf(custom_minimum_size.x, 212.0), 30)
+	custom_minimum_size = Vector2(maxf(custom_minimum_size.x, 184.0), 22)
 	size = custom_minimum_size
 	var accent := Color(0.7, 0.55, 1.0) if violet else Color(0.35, 0.95, 0.8)
 
@@ -34,25 +34,27 @@ func _ready() -> void:
 		_tex[s] = load("res://shadowbound_fx/assets/ui/key_%s_%s.png" % [key_name, s])
 	_key = TextureRect.new()
 	_key.texture = _tex["ready"]
-	_key.position = Vector2(3, 1)
+	_key.position = Vector2(3, 2)
+	_key.scale = Vector2(0.68, 0.68)
 	add_child(_key)
 
 	var key_w := float((_tex["ready"] as Texture2D).get_width())
 	var title_label := Label.new()
 	title_label.text = title
-	title_label.position = Vector2(key_w + 8.0, 6)
-	title_label.add_theme_font_size_override("font_size", 11)
+	title_label.position = Vector2(key_w * 0.68 + 8.0, 4)
+	title_label.add_theme_font_size_override("font_size", 8)
 	title_label.add_theme_color_override("font_color", Color(0.86, 0.94, 1.0))
 	add_child(title_label)
 
 	var icon := TextureRect.new()
 	icon.texture = load("res://shadowbound_fx/assets/ui/icon_plus_%s.png" % ("violet" if violet else "green"))
-	icon.position = Vector2(size.x - 66.0, 6)
+	icon.position = Vector2(size.x - 48.0, 4)
+	icon.scale = Vector2(0.68, 0.68)
 	add_child(icon)
 
 	_time_label = Label.new()
-	_time_label.position = Vector2(size.x - 44.0, 7)
-	_time_label.add_theme_font_size_override("font_size", 11)
+	_time_label.position = Vector2(size.x - 32.0, 4)
+	_time_label.add_theme_font_size_override("font_size", 8)
 	_time_label.add_theme_color_override("font_color", accent)
 	add_child(_time_label)
 	_apply()

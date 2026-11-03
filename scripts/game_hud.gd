@@ -57,8 +57,8 @@ func _build_hud() -> void:
 	shadow_bar.set("title", "SHADOW")
 	shadow_bar.set("key_name", "tab")
 	shadow_bar.set("violet", true)
-	shadow_bar.custom_minimum_size = Vector2(212, 30)
-	shadow_bar.size = Vector2(212, 30)
+	shadow_bar.custom_minimum_size = Vector2(184, 22)
+	shadow_bar.size = Vector2(184, 22)
 	_shadow_ability_bar = shadow_bar
 	ability_stack.add_child(shadow_bar)
 
@@ -66,8 +66,8 @@ func _build_hud() -> void:
 	heal_bar.set("title", "HEAL")
 	heal_bar.set("key_name", "h")
 	heal_bar.set("violet", false)
-	heal_bar.custom_minimum_size = Vector2(212, 30)
-	heal_bar.size = Vector2(212, 30)
+	heal_bar.custom_minimum_size = Vector2(184, 22)
+	heal_bar.size = Vector2(184, 22)
 	_heal_ability_bar = heal_bar
 	ability_stack.add_child(heal_bar)
 
