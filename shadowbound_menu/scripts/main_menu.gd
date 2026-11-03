@@ -33,6 +33,7 @@ func _ready() -> void:
 		b.button_down.connect(_on_click)
 	_flash.strike.connect(_on_strike)
 	_panel.closed.connect(_on_options_closed)
+	_load_menu_music()
 	for p in [$Audio/Rain, $Audio/City, $Audio/Music]:
 		p.finished.connect(p.play)
 		p.play()
@@ -118,3 +119,19 @@ func _on_quit() -> void:
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.6)
 	tw.tween_callback(get_tree().quit)
+
+
+
+func _load_menu_music() -> void:
+	var track_bytes := PackedByteArray()
+	for part_index in range(1, 5):
+		var part_path := "res://shadowbound_menu/assets/audio/leberch-dark.part%d.bin" % part_index
+		if not FileAccess.file_exists(part_path):
+			push_warning("Leberch Dark menu music part missing: " + part_path)
+			return
+		track_bytes.append_array(FileAccess.get_file_as_bytes(part_path))
+	if track_bytes.is_empty():
+		return
+	var track := AudioStreamMP3.new()
+	track.data = track_bytes
+	$Audio/Music.stream = track

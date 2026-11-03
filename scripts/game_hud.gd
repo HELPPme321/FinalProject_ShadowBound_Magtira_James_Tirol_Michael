@@ -1,19 +1,14 @@
 extends CanvasLayer
-## Neon HUD built from standard Godot controls and reusable styles.
-
+## Compact Shadowbound HUD: HP panel with transformation/heal bars directly below it.
+const AbilityBar = preload("res://shadowbound_fx/scripts/ability_bar.gd")
 var _root: Control
 var _health_bar: ProgressBar
 var _health_value: Label
-var _ability_bar: ProgressBar
-var _ability_fill_cyan: StyleBoxFlat
-var _ability_fill_violet: StyleBoxFlat
-var _ability_title: Label
-var _ability_detail: Label
-var _heal_detail: Label
+var _shadow_ability_bar: Control
+var _heal_ability_bar: Control
 var _message_panel: PanelContainer
 var _message_label: Label
 var _message_serial: int = 0
-
 
 func _ready() -> void:
 	layer = 20
@@ -26,7 +21,6 @@ func _ready() -> void:
 	add_child(frame)
 	_build_hud()
 
-
 func _build_hud() -> void:
 	_root = Control.new()
 	_root.name = "HUDRoot"
@@ -34,12 +28,11 @@ func _build_hud() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	var health_panel := _make_panel(Vector2(24, 22), Vector2(300, 112))
+	var health_panel := _make_panel(Vector2(24, 22), Vector2(300, 108))
 	_root.add_child(health_panel)
 	var health_stack := VBoxContainer.new()
 	health_stack.add_theme_constant_override("separation", 8)
 	health_panel.add_child(health_stack)
-
 	var heading := _make_label("OPERATIVE  /  FIELD STATUS", 12, Color("#91b7c2"))
 	health_stack.add_child(heading)
 
@@ -51,35 +44,32 @@ func _build_hud() -> void:
 	health_row.add_child(health_title)
 	_health_value = _make_label("100 / 100", 12, Color("#aabac2"))
 	health_row.add_child(_health_value)
-
 	_health_bar = _make_progress_bar(12, Color("#83aeb8"))
 	health_stack.add_child(_health_bar)
 
-	var ability_panel := PanelContainer.new()
-	ability_panel.anchor_left = 1.0
-	ability_panel.anchor_right = 1.0
-	ability_panel.offset_left = -324.0
-	ability_panel.offset_right = -24.0
-	ability_panel.offset_top = 22.0
-	ability_panel.offset_bottom = 134.0
-	ability_panel.custom_minimum_size = Vector2(300, 112)
-	ability_panel.size = Vector2(300, 112)
-	ability_panel.add_theme_stylebox_override("panel", _panel_style())
-	_root.add_child(ability_panel)
-
 	var ability_stack := VBoxContainer.new()
-	ability_stack.add_theme_constant_override("separation", 7)
-	ability_panel.add_child(ability_stack)
-	_ability_title = _make_label("SHADOW LINK  /  TAB", 12, Color("#ab9bb9"))
-	ability_stack.add_child(_ability_title)
-	_ability_bar = _make_progress_bar(10, Color("#887a9a"))
-	_ability_fill_cyan = _progress_fill(Color("#83aeb8"))
-	_ability_fill_violet = _progress_fill(Color("#887a9a"))
-	ability_stack.add_child(_ability_bar)
-	_ability_detail = _make_label("READY TO SEPARATE", 12, Color("#d5d0dc"))
-	ability_stack.add_child(_ability_detail)
-	_heal_detail = _make_label("HEAL  [H]   READY", 11, Color("#94c9b9"))
-	ability_stack.add_child(_heal_detail)
+	ability_stack.position = Vector2(24, 138)
+	ability_stack.add_theme_constant_override("separation", 3)
+	ability_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(ability_stack)
+
+	var shadow_bar: Control = AbilityBar.new()
+	shadow_bar.set("title", "SHADOW")
+	shadow_bar.set("key_name", "tab")
+	shadow_bar.set("violet", true)
+	shadow_bar.custom_minimum_size = Vector2(212, 30)
+	shadow_bar.size = Vector2(212, 30)
+	_shadow_ability_bar = shadow_bar
+	ability_stack.add_child(shadow_bar)
+
+	var heal_bar: Control = AbilityBar.new()
+	heal_bar.set("title", "HEAL")
+	heal_bar.set("key_name", "h")
+	heal_bar.set("violet", false)
+	heal_bar.custom_minimum_size = Vector2(212, 30)
+	heal_bar.size = Vector2(212, 30)
+	_heal_ability_bar = heal_bar
+	ability_stack.add_child(heal_bar)
 
 	_message_panel = _make_panel(Vector2.ZERO, Vector2(480, 56))
 	_message_panel.anchor_left = 0.5
@@ -98,9 +88,8 @@ func _build_hud() -> void:
 	_message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_message_panel.add_child(_message_label)
 
-	# Tiny lower-left control legend.
-	var legend := _make_label("WASD / ARROWS   MOVE     •     SPACE   ATTACK     •     H   HEAL",
-		11, Color(0.55, 0.63, 0.68, 0.76))
+	var legend := _make_label("WASD / ARROWS   MOVE     •     SPACE   ATTACK     •     TAB   TRANSFORM     •     H   HEAL",
+		10, Color(0.55, 0.63, 0.68, 0.76))
 	legend.position = Vector2(28, 0)
 	legend.anchor_top = 1.0
 	legend.anchor_bottom = 1.0
@@ -108,28 +97,24 @@ func _build_hud() -> void:
 	legend.offset_bottom = -14.0
 	_root.add_child(legend)
 
-
-func update_state(
-	health: float,
-	max_health: float,
-	shadow_active: bool,
-	ability_ratio: float,
-	ability_title: String,
-	ability_detail: String,
-	heal_detail: String
-) -> void:
+func update_state(health: float, max_health: float) -> void:
 	if not is_instance_valid(_health_bar):
 		return
 	_health_bar.max_value = maxf(max_health, 1.0)
 	_health_bar.value = clampf(health, 0.0, max_health)
 	_health_value.text = "%d / %d" % [roundi(health), roundi(max_health)]
-	_ability_bar.value = clampf(ability_ratio, 0.0, 1.0) * 100.0
-	_ability_title.text = ability_title
-	_ability_detail.text = ability_detail
-	_heal_detail.text = heal_detail
-	_ability_bar.add_theme_stylebox_override("fill",
-		_ability_fill_violet if shadow_active else _ability_fill_cyan)
 
+func start_shadow_active(seconds: float) -> void:
+	if is_instance_valid(_shadow_ability_bar):
+		_shadow_ability_bar.call("start_active", seconds)
+
+func start_shadow_cooldown(seconds: float) -> void:
+	if is_instance_valid(_shadow_ability_bar):
+		_shadow_ability_bar.call("start_cooldown", seconds)
+
+func start_heal_cooldown(seconds: float) -> void:
+	if is_instance_valid(_heal_ability_bar):
+		_heal_ability_bar.call("start_cooldown", seconds)
 
 func show_message(message: String, duration: float = 1.4) -> void:
 	if not is_instance_valid(_message_panel):
@@ -146,7 +131,6 @@ func show_message(message: String, duration: float = 1.4) -> void:
 	if request_id == _message_serial and is_instance_valid(_message_panel):
 		_message_panel.visible = false
 
-
 func _make_panel(position_value: Vector2, size_value: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.position = position_value
@@ -154,7 +138,6 @@ func _make_panel(position_value: Vector2, size_value: Vector2) -> PanelContainer
 	panel.size = size_value
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	return panel
-
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -171,7 +154,6 @@ func _panel_style() -> StyleBoxFlat:
 	style.shadow_offset = Vector2(0, 3)
 	return style
 
-
 func _make_label(text_value: String, font_size: int, tint: Color) -> Label:
 	var label := Label.new()
 	label.text = text_value
@@ -182,7 +164,6 @@ func _make_label(text_value: String, font_size: int, tint: Color) -> Label:
 	label.add_theme_constant_override("shadow_offset_y", 1)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
-
 
 func _make_progress_bar(height: float, fill_color: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
@@ -195,13 +176,11 @@ func _make_progress_bar(height: float, fill_color: Color) -> ProgressBar:
 	bar.add_theme_stylebox_override("fill", _progress_fill(fill_color))
 	return bar
 
-
 func _progress_background() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("#0a1327")
 	style.set_corner_radius_all(3)
 	return style
-
 
 func _progress_fill(fill_color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

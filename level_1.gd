@@ -10,6 +10,8 @@ signal health_depleted
 signal animation_hook_requested(actor: Node, animation_name: StringName)
 
 const EFFECT_SCRIPT = preload("res://scripts/temporary_effect.gd")
+const HEAL_FX_SCENE = preload("res://shadowbound_fx/scenes/HealFX.tscn")
+const SHADOW_SWITCH_FX_SCENE = preload("res://shadowbound_fx/scenes/ShadowSwitchFX.tscn")
 
 @export_group("Camera")
 @export var camera_speed: float = 5.0
@@ -44,6 +46,11 @@ var _healing_cooldown_left: float = 0.0
 var _attack_cooldown_left: float = 0.0
 var _health_depleted_emitted: bool = false
 var _sfx_player: AudioStreamPlayer
+var _heal_fx: Node2D
+var _shadow_switch_fx: Node2D
+var _switching: bool = false
+var _switch_target_shadow: bool = false
+var _switch_message: String = ""
 
 @onready var player: CharacterBody2D = $Player
 @onready var shadow: CharacterBody2D = $shadow
@@ -65,6 +72,16 @@ func _ready() -> void:
 		_sfx_player.bus = "Master"
 	add_child(_sfx_player)
 
+	_heal_fx = HEAL_FX_SCENE.instantiate() as Node2D
+	_heal_fx.name = "HealFX"
+	add_child(_heal_fx)
+
+	_shadow_switch_fx = SHADOW_SWITCH_FX_SCENE.instantiate() as Node2D
+	_shadow_switch_fx.name = "ShadowSwitchFX"
+	_shadow_switch_fx.connect("switched", Callable(self, "_on_shadow_switch_switched"))
+	_shadow_switch_fx.connect("finished", Callable(self, "_on_shadow_switch_finished"))
+	add_child(_shadow_switch_fx)
+
 	current_health = clampf(starting_health, 0.0, max_health)
 	shadow.global_position = player.global_position + shadow_follow_offset
 	shadow.set_active(false)
@@ -74,7 +91,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not controlling_shadow or maximum_shadow_distance <= 0.0:
+	if _switching or not controlling_shadow or maximum_shadow_distance <= 0.0:
 		return
 	var offset := shadow.global_position - player.global_position
 	if offset.length() > maximum_shadow_distance:
@@ -86,16 +103,16 @@ func _process(delta: float) -> void:
 	_healing_cooldown_left = maxf(0.0, _healing_cooldown_left - delta)
 	_attack_cooldown_left = maxf(0.0, _attack_cooldown_left - delta)
 
-	if controlling_shadow:
-		_transform_time_left = maxf(0.0, _transform_time_left - delta)
-		if _transform_time_left <= 0.0:
-			_end_shadow_form("SHADOW LINK EXPIRED")
-	else:
-		# The shadow remains connected near the human between transformations.
-		var follow_target := player.global_position + shadow_follow_offset
-		shadow.global_position = shadow.global_position.move_toward(
-			follow_target, maxf(shadow_return_speed, 0.0) * delta
-		)
+	if not _switching:
+		if controlling_shadow:
+			_transform_time_left = maxf(0.0, _transform_time_left - delta)
+			if _transform_time_left <= 0.0:
+				_end_shadow_form("SHADOW LINK EXPIRED")
+		else:
+			var follow_target := player.global_position + shadow_follow_offset
+			shadow.global_position = shadow.global_position.move_toward(
+				follow_target, maxf(shadow_return_speed, 0.0) * delta
+			)
 
 	var player_sprite := player.get_node_or_null("Sprite2D") as AnimatedSprite2D
 	var shadow_sprite := shadow.get_node_or_null("Sprite2D") as AnimatedSprite2D
@@ -111,6 +128,9 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).echo:
+		return
+	if _switching:
+		get_viewport().set_input_as_handled()
 		return
 
 	if event.is_action_pressed("switch") or event.is_action_pressed("switch_control"):
@@ -133,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _try_start_shadow_form() -> void:
+	if _switching:
+		return
 	if _transform_cooldown_left > 0.0:
 		_show_message("SHADOW LINK RECHARGING")
 		return
@@ -140,37 +162,71 @@ func _try_start_shadow_form() -> void:
 		_show_message("OPERATIVE UNAVAILABLE")
 		return
 
-	controlling_shadow = true
-	_transform_time_left = maxf(transformation_duration, 0.1)
-	_play_sound(shadow_enter_sound)
 	shadow.global_position = player.global_position + shadow_follow_offset
-	player.set_active(false)
-	shadow.set_active(true)
-
-	var has_custom_animation := _play_optional_animation(shadow, &"enter_shadow")
-	if not has_custom_animation:
-		_spawn_effect("shadow_enter", shadow.global_position)
-	shadow_form_started.emit()
-	_show_message("SHADOW FORM  /  %.1f SECONDS" % _transform_time_left)
+	_begin_shadow_switch(true, "SHADOW FORM")
 
 
 func _end_shadow_form(message: String = "") -> void:
-	if not controlling_shadow:
+	if not controlling_shadow or _switching:
+		return
+	_begin_shadow_switch(false, message)
+
+
+func _begin_shadow_switch(to_shadow: bool, message: String) -> void:
+	if _switching or not is_instance_valid(_shadow_switch_fx):
+		return
+	var courier_sprite := player.get_node_or_null("Sprite2D") as AnimatedSprite2D
+	var shadow_sprite := shadow.get_node_or_null("Sprite2D") as AnimatedSprite2D
+	if courier_sprite == null or shadow_sprite == null:
+		push_error("Shadow transformation needs Sprite2D on both Player and shadow.")
 		return
 
-	controlling_shadow = false
-	_transform_time_left = 0.0
-	_transform_cooldown_left = maxf(transformation_cooldown, 0.0)
-	_play_sound(shadow_return_sound)
+	_switching = true
+	_switch_target_shadow = to_shadow
+	_switch_message = message
+	player.set_active(false)
 	shadow.set_active(false)
-	player.set_active(true)
+	_shadow_switch_fx.global_position = player.global_position.lerp(shadow.global_position, 0.5)
+	if to_shadow:
+		_shadow_switch_fx.call("to_shadow", courier_sprite, shadow_sprite)
+	else:
+		_shadow_switch_fx.call("to_courier", shadow_sprite, courier_sprite)
 
-	var has_custom_animation := _play_optional_animation(player, &"return_from_shadow")
-	if not has_custom_animation:
-		_spawn_effect("shadow_return", player.global_position)
-	shadow_form_ended.emit()
-	if not message.is_empty():
-		_show_message(message)
+
+func _on_shadow_switch_switched() -> void:
+	if not _switching:
+		return
+	if _switch_target_shadow:
+		controlling_shadow = true
+		_transform_time_left = maxf(transformation_duration, 0.1)
+		_play_sound(shadow_enter_sound)
+		shadow_form_started.emit()
+		if is_instance_valid(hud) and hud.has_method("start_shadow_active"):
+			hud.call("start_shadow_active", transformation_duration)
+	else:
+		controlling_shadow = false
+		_transform_time_left = 0.0
+		_play_sound(shadow_return_sound)
+		shadow_form_ended.emit()
+
+
+func _on_shadow_switch_finished() -> void:
+	if not _switching:
+		return
+	if _switch_target_shadow:
+		player.set_active(false)
+		shadow.set_active(true)
+	else:
+		shadow.set_active(false)
+		player.set_active(true)
+		_transform_cooldown_left = maxf(transformation_cooldown, 0.0)
+		if is_instance_valid(hud) and hud.has_method("start_shadow_cooldown"):
+			hud.call("start_shadow_cooldown", transformation_cooldown)
+
+	_switching = false
+	if not _switch_message.is_empty():
+		_show_message(_switch_message)
+	_switch_message = ""
 
 
 func _try_shadow_attack() -> void:
@@ -214,10 +270,15 @@ func _try_heal() -> void:
 	_healing_cooldown_left = maxf(healing_cooldown, 0.0)
 	_play_sound(healing_sound)
 
-	var has_custom_animation := _play_optional_animation(player, &"heal")
-	if not has_custom_animation:
-		_spawn_effect("heal", player.global_position + Vector2(0.0, -38.0))
-	healed.emit(player, restored)
+	var active_actor: Node2D = shadow if controlling_shadow else player
+	var used_custom_animation := _play_optional_animation(active_actor, &"heal")
+	if not used_custom_animation and is_instance_valid(_heal_fx):
+		_heal_fx.global_position = active_actor.global_position
+		_heal_fx.call("play")
+	if is_instance_valid(hud) and hud.has_method("start_heal_cooldown"):
+		hud.call("start_heal_cooldown", healing_cooldown)
+
+	healed.emit(active_actor, restored)
 	_show_message("INTEGRITY RESTORED  +%d" % roundi(restored))
 
 
@@ -283,33 +344,7 @@ func _show_message(message: String) -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(hud) or not hud.has_method("update_state"):
 		return
-
-	var ability_ratio := 1.0
-	var ability_title := "SHADOW LINK  /  TAB"
-	var ability_detail := "READY TO SEPARATE"
-	if controlling_shadow:
-		ability_ratio = _transform_time_left / maxf(transformation_duration, 0.1)
-		ability_title = "SHADOW FORM ACTIVE"
-		ability_detail = "AUTO RETURN  %.1f S" % _transform_time_left
-	elif _transform_cooldown_left > 0.0:
-		ability_ratio = 1.0 - _transform_cooldown_left / maxf(transformation_cooldown, 0.1)
-		ability_title = "SHADOW LINK"
-		ability_detail = "RECHARGING  %.1f S" % _transform_cooldown_left
-
-	var heal_detail := "HEAL  [H]   READY"
-	if _healing_cooldown_left > 0.0:
-		heal_detail = "HEAL RECHARGING  %.1f S" % _healing_cooldown_left
-
-	hud.call(
-		"update_state",
-		current_health,
-		max_health,
-		controlling_shadow,
-		ability_ratio,
-		ability_title,
-		ability_detail,
-		heal_detail
-	)
+	hud.call("update_state", current_health, max_health)
 
 
 func _ensure_action(action: StringName, physical_key: Key) -> void:
