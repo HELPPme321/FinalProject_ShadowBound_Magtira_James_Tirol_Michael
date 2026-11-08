@@ -156,8 +156,21 @@ func _finish() -> void:
 	for audio_player in [_narration_player, _rain_player, _city_player, _impact_player, _drone_player]:
 		if is_instance_valid(audio_player):
 			audio_player.stop()
-	# Use the project's transition autoload for a clean fade into Level 1.
-	await SceneTransition.transition_to_scene(NEXT_SCENE)
+	# Resolve the autoload at runtime instead of using a compile-time singleton
+	# identifier. This also works if the editor has not refreshed its autoload
+	# global cache after a branch switch.
+	var transition_manager: Node = get_node_or_null("/root/SceneTransition")
+	if is_instance_valid(transition_manager) and transition_manager.has_method("transition_to_scene"):
+		await transition_manager.call("transition_to_scene", NEXT_SCENE)
+		return
+
+	# Safe fallback for projects where the SceneTransition autoload is not
+	# configured: keep the cutscene's own fade, then load the gameplay scene.
+	push_warning("SceneTransition autoload is unavailable; using the cutscene fade fallback.")
+	await _fade_to(1.0, 0.5)
+	var change_error: Error = get_tree().change_scene_to_file(NEXT_SCENE)
+	if change_error != OK:
+		push_error("Cutscene could not load the next scene: " + NEXT_SCENE)
 
 
 func _save_cutscene_seen() -> void:
