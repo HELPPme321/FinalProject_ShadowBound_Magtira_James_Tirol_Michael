@@ -282,7 +282,7 @@ func _try_heal() -> void:
 	var used_custom_animation := _play_optional_animation(active_actor, &"heal")
 	if not used_custom_animation and is_instance_valid(_heal_fx):
 		_heal_fx.global_position = active_actor.global_position
-		_heal_fx.call("play")
+		_heal_fx.call("play", active_actor)
 	if is_instance_valid(hud) and hud.has_method("start_heal_cooldown"):
 		hud.call("start_heal_cooldown", healing_cooldown)
 

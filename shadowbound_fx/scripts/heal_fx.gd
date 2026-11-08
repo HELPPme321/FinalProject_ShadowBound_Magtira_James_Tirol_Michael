@@ -21,6 +21,7 @@ const FEET := Vector2(48, 87)      # feet position inside a frame
 
 var _sprite: AnimatedSprite2D
 var _plus: GPUParticles2D
+var _follow_target: Node2D
 var _light: PointLight2D
 
 
@@ -46,7 +47,10 @@ func _ready() -> void:
 	z_index = 3
 
 
-func play() -> void:
+func play(follow_target: Node2D = null) -> void:
+	_follow_target = follow_target
+	if is_instance_valid(_follow_target):
+		global_position = _follow_target.global_position
 	_sprite.visible = true
 	_sprite.sprite_frames.set_animation_speed("heal", fps)
 	_sprite.play("heal")
@@ -58,8 +62,14 @@ func play() -> void:
 	tw.tween_property(_light, "energy", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
 
 
+func _process(_delta: float) -> void:
+	if is_instance_valid(_follow_target):
+		global_position = _follow_target.global_position
+
+
 func _on_finished() -> void:
 	_sprite.visible = false
+	_follow_target = null
 	finished.emit()
 
 
