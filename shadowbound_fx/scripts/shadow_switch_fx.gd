@@ -21,6 +21,10 @@ const SHEET_IN := "res://shadowbound_fx/assets/fx/shadow_switch/switch_in_sheet.
 const DISSOLVE := preload("res://shadowbound_fx/shaders/shadow_dissolve.gdshader")
 const LIGHT := "res://shadowbound_fx/assets/fx/light_soft.png"
 const SPARK := "res://shadowbound_fx/assets/fx/particles/shadow_spark.png"
+const TRANSFORM_ACCENT := "res://shadowbound_environment/fx/transform_sheet_8x1.png"
+const ACCENT_FRAME := 96
+const ACCENT_FRAMES := 8
+const ACCENT_FPS := 14.0
 const FRAME := 128
 const FRAMES := 12
 const FEET := Vector2(64, 118)       # feet position inside a frame
@@ -30,6 +34,7 @@ const FEET := Vector2(64, 118)       # feet position inside a frame
 @export var spark_particles := true
 
 var _sprite: AnimatedSprite2D
+var _burst: AnimatedSprite2D
 var _sparks: GPUParticles2D
 var _light: PointLight2D
 var _busy := false
@@ -43,6 +48,18 @@ func _ready() -> void:
 	_sprite.position = -FEET + feet_offset
 	_sprite.visible = false
 	add_child(_sprite)
+
+	_burst = AnimatedSprite2D.new()
+	_burst.name = "SuppliedTransformEnergy"
+	_burst.sprite_frames = _build_transform_burst()
+	_burst.centered = false
+	_burst.position = Vector2(-48.0, -88.0)
+	_burst.visible = false
+	_burst.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_burst.z_index = 2
+	_burst.animation_finished.connect(_on_burst_finished)
+	add_child(_burst)
+
 	_sparks = _make_sparks()
 	add_child(_sparks)
 	_light = PointLight2D.new()
@@ -82,6 +99,14 @@ func _run(mode: String, old_form: CanvasItem, new_form: CanvasItem) -> void:
 	_sprite.sprite_frames.set_animation_speed(mode, fps)
 	_sprite.visible = true
 	_sprite.play(mode)
+
+	# The supplied eight-frame energy tendril overlays the directional dissolve.
+	# The existing Courier and Shadow sprites remain unmodified.
+	_burst.visible = true
+	_burst.frame = 0
+	_burst.modulate = Color(0.70, 0.56, 1.0, 1.0) if mode == "out" else Color(0.45, 0.96, 0.88, 1.0)
+	_burst.play("burst")
+
 	if spark_particles:
 		_sparks.restart()
 		_sparks.emitting = true
@@ -101,6 +126,26 @@ func _run(mode: String, old_form: CanvasItem, new_form: CanvasItem) -> void:
 		_busy = false
 		finished.emit()
 	).set_delay(dur + 0.05)
+
+
+func _on_burst_finished() -> void:
+	if is_instance_valid(_burst):
+		_burst.visible = false
+
+
+func _build_transform_burst() -> SpriteFrames:
+	var sheet := load(TRANSFORM_ACCENT) as Texture2D
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	frames.add_animation("burst")
+	frames.set_animation_speed("burst", ACCENT_FPS)
+	frames.set_animation_loop("burst", false)
+	for i in ACCENT_FRAMES:
+		var atlas_frame := AtlasTexture.new()
+		atlas_frame.atlas = sheet
+		atlas_frame.region = Rect2(i * ACCENT_FRAME, 0, ACCENT_FRAME, ACCENT_FRAME)
+		frames.add_frame("burst", atlas_frame)
+	return frames
 
 
 func _bounds(n: CanvasItem) -> Vector2:

@@ -1,282 +1,393 @@
 extends Node2D
-## Quiet, authored night-city backdrop for SHADOW DELIVERY.
-## The player's small sprite palette leads the eye; the city stays low-contrast,
-## with only a few warm windows and cool moonlit edges. Geometry remains readable.
+## Layered 2D dystopian city backdrop.
+## Uses the supplied transparent pixel-art layers, parallax, rain, fog, neon flicker,
+## animated lamp lights, and light-restriction zones. It does not change level geometry.
 
 @export var camera_path: NodePath = NodePath("../Camera2D")
-@export_range(0.0, 0.3, 0.01) var far_parallax: float = 0.09
-@export_range(0.0, 0.5, 0.01) var near_parallax: float = 0.22
-@export var draw_weather: bool = true
+@export_range(0.0, 0.15, 0.01) var sky_parallax: float = 0.01
+@export_range(0.0, 0.30, 0.01) var far_parallax: float = 0.07
+@export_range(0.0, 0.45, 0.01) var mid_parallax: float = 0.16
+@export_range(0.0, 0.65, 0.01) var near_parallax: float = 0.30
+@export_range(0.0, 0.80, 0.01) var foreground_parallax: float = 0.46
+@export_range(0.0, 0.90, 0.01) var props_parallax: float = 0.58
+@export var enable_rain: bool = true
+@export var enable_fog: bool = true
+@export var enable_lamp_restrictions: bool = true
+@export_range(40.0, 180.0, 5.0) var lamp_restriction_radius: float = 104.0
+
+const SOURCE_SIZE := Vector2(640.0, 360.0)
+const TILE_COPIES := 5
 
 var _camera: Camera2D
-var _camera_x: float = 0.0
-var _time: float = 0.0
-var _redraw_wait: float = 0.0
+var _layers: Array[Dictionary] = []
+var _glows: Array[Dictionary] = []
+var _lamp_zones: Array[Dictionary] = []
+var _rain: CPUParticles2D
+var _fog: CPUParticles2D
+var _light_texture: GradientTexture2D
+var _art_scale: float = 2.0
+var _viewport_size := Vector2(1280.0, 720.0)
+var _time := 0.0
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_camera = get_node_or_null(camera_path) as Camera2D
-	z_index = 0
-
-	# This authored night-city is drawn in code so every checkout has
-	# the same backdrop without relying on an uncommitted external image.
-	queue_redraw()
+	_build_background_layers()
+	_build_neon_glows()
+	_build_street_lamps()
+	_build_weather()
+	get_viewport().size_changed.connect(_refresh_layout)
+	_refresh_layout()
+	_update_parallax()
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_redraw_wait += delta
+	_update_parallax()
 
+
+func _refresh_layout() -> void:
+	_viewport_size = get_viewport_rect().size
+	if _viewport_size.x <= 0.0 or _viewport_size.y <= 0.0:
+		_viewport_size = Vector2(1280.0, 720.0)
+
+	# Cover the complete viewport without stretching the pixel-art layers.
+	_art_scale = maxf(_viewport_size.x / SOURCE_SIZE.x, _viewport_size.y / SOURCE_SIZE.y)
+	for layer in _layers:
+		var sprites: Array = layer["sprites"]
+		for sprite_variant in sprites:
+			var sprite := sprite_variant as Sprite2D
+			sprite.scale = Vector2.ONE * _art_scale
+
+	if is_instance_valid(_rain):
+		_rain.emission_rect_extents = Vector2(_viewport_size.x * 0.72, _viewport_size.y * 0.72)
+	if is_instance_valid(_fog):
+		_fog.emission_rect_extents = Vector2(_viewport_size.x * 0.72, _viewport_size.y * 0.22)
+	_update_parallax()
+
+
+func _camera_position() -> Vector2:
 	if is_instance_valid(_camera):
-		# Camera-follow plus a little drift gives the background depth without
-		# letting the edges of the texture enter the viewport in this compact room.
-		global_position = Vector2(_camera.global_position.x * 0.90, _camera.global_position.y * 0.95)
-		_camera_x = _camera.global_position.x
-
-	# Atmosphere moves slowly; don't rebuild every line and window every frame.
-	if _redraw_wait >= 0.08:
-		_redraw_wait = 0.0
-		queue_redraw()
+		return _camera.global_position
+	return Vector2.ZERO
 
 
-func _draw() -> void:
-	# Hand-authored moonlit facades, pavement seams, lamps and steam.
-	_draw_sky()
-	_draw_distant_roofs()
-	_draw_alley_facades()
-	_draw_street()
-	_draw_lamps_and_steam()
-	if draw_weather:
-		_draw_weather()
+func _parallax_origin(camera_position: Vector2, factor: float) -> Vector2:
+	# The artwork moves more slowly than the world while remaining centered on
+	# the camera, keeping the full image behind the player at every viewport size.
+	return Vector2(
+		camera_position.x * (1.0 - factor),
+		camera_position.y
+	)
 
 
-func _draw_sky() -> void:
-	draw_rect(Rect2(-850.0, -520.0, 1700.0, 1040.0), Color("#080b13"))
+func _update_parallax() -> void:
+	var camera_position := _camera_position()
+	for layer in _layers:
+		var factor: float = float(layer["scroll"])
+		var tile_width: float = float(layer["tile_width"])
+		var sprites: Array = layer["sprites"]
+		var origin := _parallax_origin(camera_position, factor)
+		for i in range(sprites.size()):
+			var sprite := sprites[i] as Sprite2D
+			var copy_offset := float(i - int(sprites.size() / 2)) * tile_width
+			sprite.position = origin + Vector2(copy_offset, 0.0)
 
-	# Restrained moon haze; there is no full-screen neon bloom.
-	for strip in range(18):
-		var t := float(strip) / 17.0
-		var y := -500.0 + t * 440.0
-		var tint := Color("#080b13").lerp(Color("#101827"), t)
-		draw_rect(Rect2(-850.0, y, 1700.0, 27.0), tint)
+	for glow in _glows:
+		var sprite := glow["sprite"] as Sprite2D
+		var factor: float = float(glow["scroll"])
+		var art_center: Vector2 = glow["art_center"]
+		var base_scale: float = float(glow["base_scale"])
+		sprite.position = _parallax_origin(camera_position, factor) + art_center * _art_scale
+		sprite.scale = Vector2.ONE * _art_scale * base_scale
 
-	var moon := Vector2(-255.0 - _camera_x * 0.035, -220.0)
-	draw_circle(moon, 86.0, Color(0.39, 0.52, 0.69, 0.025))
-	draw_circle(moon, 55.0, Color(0.52, 0.63, 0.76, 0.035))
-	draw_circle(moon, 34.0, Color("#9baec1"))
-	draw_circle(moon + Vector2(8.0, -3.0), 29.0, Color("#b3becb"))
-	# Two quiet moon markings keep the light from reading as a flat icon.
-	draw_circle(moon + Vector2(-11.0, -8.0), 5.0, Color(0.24, 0.31, 0.42, 0.20))
-	draw_circle(moon + Vector2(12.0, 9.0), 7.0, Color(0.24, 0.31, 0.42, 0.16))
+	for lamp in _lamp_zones:
+		var base: Vector2 = lamp["art_center"]
+		var origin := _parallax_origin(camera_position, float(lamp["scroll"]))
+		var lamp_position := origin + base * _art_scale
+		var light := lamp["light"] as PointLight2D
+		var zone := lamp["zone"] as Area2D
+		light.position = lamp_position
+		zone.position = lamp_position
+
+	if is_instance_valid(_rain):
+		_rain.global_position = camera_position
+	if is_instance_valid(_fog):
+		_fog.global_position = camera_position + Vector2(0.0, _viewport_size.y * 0.20)
 
 
-func _draw_distant_roofs() -> void:
-	var start_positions: Array[float] = [
-		-1050.0, -890.0, -735.0, -580.0, -420.0, -250.0, -80.0,
-		95.0, 265.0, 440.0, 610.0, 780.0, 950.0, 1110.0
+func _build_background_layers() -> void:
+	# Build this list at runtime because parallax factors are Inspector exports.
+	var layer_definitions := [
+		{"name": "Sky", "path": "res://shadowbound_environment/background/layer_sky.png", "scroll": sky_parallax},
+		{"name": "FarBuildings", "path": "res://shadowbound_environment/background/layer_far.png", "scroll": far_parallax},
+		{"name": "MidBuildings", "path": "res://shadowbound_environment/background/layer_mid.png", "scroll": mid_parallax},
+		{"name": "NearBuildings", "path": "res://shadowbound_environment/background/layer_near.png", "scroll": near_parallax},
+		{"name": "Foreground", "path": "res://shadowbound_environment/background/layer_foreground.png", "scroll": foreground_parallax},
+		{"name": "StreetProps", "path": "res://shadowbound_environment/background/layer_props.png", "scroll": props_parallax},
 	]
-	var widths: Array[float] = [
-		145.0, 112.0, 138.0, 151.0, 119.0, 153.0, 130.0,
-		126.0, 154.0, 121.0, 142.0, 133.0, 151.0, 128.0
+	for definition in layer_definitions:
+		var texture := load(String(definition["path"])) as Texture2D
+		if texture == null:
+			push_warning("City background layer is missing: " + String(definition["path"]))
+			continue
+
+		var sprites: Array[Sprite2D] = []
+		for i in range(TILE_COPIES):
+			var sprite := Sprite2D.new()
+			sprite.name = "%s_%d" % [String(definition["name"]), i]
+			sprite.texture = texture
+			sprite.centered = true
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			add_child(sprite)
+			sprites.append(sprite)
+
+		_layers.append({
+			"name": String(definition["name"]),
+			"scroll": float(definition["scroll"]),
+			"tile_width": float(texture.get_width()) * _art_scale,
+			"sprites": sprites,
+		})
+
+
+func _build_neon_glows() -> void:
+	# Positions are authored in the original 640x360 composition and converted
+	# to centered world coordinates at runtime.
+	var definitions := [
+		{
+			"name": "HotelNeon",
+			"path": "res://shadowbound_environment/background/glow_neon_magenta.png",
+			"source_center": Vector2(83.0, 260.0),
+			"base_scale": 1.0,
+			"scroll": 0.30,
+			"alpha": 0.72,
+			"min_alpha": 0.42,
+			"max_alpha": 0.76,
+			"min_time": 0.65,
+			"max_time": 1.55,
+		},
+		{
+			"name": "CafeNeon",
+			"path": "res://shadowbound_environment/background/glow_neon_amber.png",
+			"source_center": Vector2(177.0, 236.0),
+			"base_scale": 1.0,
+			"scroll": 0.30,
+			"alpha": 0.66,
+			"min_alpha": 0.40,
+			"max_alpha": 0.72,
+			"min_time": 0.80,
+			"max_time": 1.75,
+		},
+		{
+			"name": "LampLeftGlow",
+			"path": "res://shadowbound_environment/background/glow_neon_amber.png",
+			"source_center": Vector2(203.0, 180.0),
+			"base_scale": 1.30,
+			"scroll": 0.58,
+			"alpha": 0.42,
+			"min_alpha": 0.27,
+			"max_alpha": 0.48,
+			"min_time": 0.60,
+			"max_time": 1.20,
+		},
+		{
+			"name": "LampRightGlow",
+			"path": "res://shadowbound_environment/background/glow_neon_amber.png",
+			"source_center": Vector2(553.0, 180.0),
+			"base_scale": 1.30,
+			"scroll": 0.58,
+			"alpha": 0.40,
+			"min_alpha": 0.25,
+			"max_alpha": 0.46,
+			"min_time": 0.70,
+			"max_time": 1.35,
+		},
+		{
+			"name": "DeliverySignGlow",
+			"path": "res://shadowbound_environment/background/glow_neon_amber.png",
+			"source_center": Vector2(608.0, 242.0),
+			"base_scale": 1.10,
+			"scroll": 0.58,
+			"alpha": 0.25,
+			"min_alpha": 0.16,
+			"max_alpha": 0.30,
+			"min_time": 0.95,
+			"max_time": 1.80,
+		},
 	]
-	var heights: Array[float] = [
-		145.0, 205.0, 174.0, 250.0, 186.0, 224.0, 160.0,
-		198.0, 236.0, 172.0, 260.0, 188.0, 214.0, 160.0
-	]
-	var offset := fposmod(_camera_x * far_parallax, 165.0)
 
-	for i in range(start_positions.size()):
-		var x := start_positions[i] - offset
-		var width := widths[i]
-		var top := -64.0 - heights[i]
-		var roof_style := i % 4
-		var points := PackedVector2Array()
+	for definition in definitions:
+		var texture := load(String(definition["path"])) as Texture2D
+		if texture == null:
+			continue
+		var sprite := Sprite2D.new()
+		sprite.name = String(definition["name"])
+		sprite.texture = texture
+		sprite.centered = true
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.modulate.a = float(definition["alpha"])
+		var additive := CanvasItemMaterial.new()
+		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		sprite.material = additive
+		add_child(sprite)
 
-		match roof_style:
-			0:
-				points = PackedVector2Array([
-					Vector2(x, 5), Vector2(x, top + 16), Vector2(x + 13, top + 16),
-					Vector2(x + 13, top), Vector2(x + width - 21, top),
-					Vector2(x + width - 21, top + 9), Vector2(x + width, top + 18),
-					Vector2(x + width, 5)
-				])
-			1:
-				points = PackedVector2Array([
-					Vector2(x, 5), Vector2(x, top + 23), Vector2(x + 28, top + 23),
-					Vector2(x + 28, top), Vector2(x + width - 10, top),
-					Vector2(x + width - 10, top + 14), Vector2(x + width, top + 14),
-					Vector2(x + width, 5)
-				])
-			2:
-				points = PackedVector2Array([
-					Vector2(x, 5), Vector2(x, top + 12), Vector2(x + width * 0.32, top + 12),
-					Vector2(x + width * 0.32, top), Vector2(x + width * 0.72, top),
-					Vector2(x + width * 0.72, top + 19), Vector2(x + width, top + 25),
-					Vector2(x + width, 5)
-				])
-			_:
-				points = PackedVector2Array([
-					Vector2(x, 5), Vector2(x, top + 18), Vector2(x + width * 0.22, top + 18),
-					Vector2(x + width * 0.22, top + 7), Vector2(x + width * 0.78, top + 7),
-					Vector2(x + width * 0.78, top), Vector2(x + width, top),
-					Vector2(x + width, 5)
-				])
+		var source_center: Vector2 = definition["source_center"]
+		var art_center := source_center - SOURCE_SIZE * 0.5
+		_glows.append({
+			"sprite": sprite,
+			"art_center": art_center,
+			"base_scale": float(definition["base_scale"]),
+			"scroll": float(definition["scroll"]),
+		})
 
-		var facade_tint := Color("#0b111e")
-		if i % 3 == 1:
-			facade_tint = Color("#0d1422")
-		elif i % 4 == 2:
-			facade_tint = Color("#0a101c")
-		draw_colored_polygon(points, facade_tint)
-		draw_line(Vector2(x + 2.0, top + 17.0), Vector2(x + width - 3.0, top + 17.0),
-			Color(0.31, 0.43, 0.55, 0.18), 1.0, true)
-
-		# Windows sit in purposeful groups, not a uniform lit grid.
-		var rows := int((heights[i] - 34.0) / 43.0)
-		for row in range(maxi(rows, 1)):
-			for col in range(3):
-				if (i * 7 + row * 5 + col * 3) % 7 == 0:
-					continue
-				var wx := x + 19.0 + float(col) * 33.0
-				var wy := top + 32.0 + float(row) * 43.0
-				if wy > -48.0:
-					continue
-				var window_color := Color(0.62, 0.52, 0.38, 0.20)
-				if (i + row + col) % 5 == 0:
-					window_color = Color(0.34, 0.54, 0.68, 0.18)
-				draw_rect(Rect2(wx, wy, 7.0, 15.0), window_color)
-
-		# Rooftop details differ from building to building.
-		if i % 4 == 1:
-			draw_line(Vector2(x + width * 0.65, top), Vector2(x + width * 0.65, top - 25.0),
-				Color("#1b293a"), 2.0, true)
-			draw_line(Vector2(x + width * 0.65 - 5.0, top - 20.0), Vector2(x + width * 0.65 + 5.0, top - 20.0),
-				Color("#26384b"), 2.0, true)
-		elif i % 5 == 2:
-			draw_rect(Rect2(x + width * 0.52, top - 13.0, 24.0, 13.0), Color("#101929"))
-			draw_line(Vector2(x + width * 0.52, top - 13.0), Vector2(x + width * 0.52 + 24.0, top - 13.0),
-				Color(0.35, 0.50, 0.61, 0.24), 1.0, true)
+		var base_alpha := float(definition["alpha"])
+		var min_alpha := float(definition["min_alpha"])
+		var max_alpha := float(definition["max_alpha"])
+		var tw := create_tween().set_loops()
+		tw.tween_property(
+			sprite,
+			"modulate:a",
+			randf_range(min_alpha, max_alpha),
+			randf_range(float(definition["min_time"]), float(definition["max_time"]))
+		).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(
+			sprite,
+			"modulate:a",
+			base_alpha,
+			randf_range(float(definition["min_time"]), float(definition["max_time"]))
+		).set_trans(Tween.TRANS_SINE)
 
 
-func _draw_alley_facades() -> void:
-	var offset := fposmod(_camera_x * near_parallax, 300.0)
-
-	# The left facade has a stepped cornice and recessed service doorway.
-	var left_points := PackedVector2Array([
-		Vector2(-710.0 - offset, -170.0), Vector2(-530.0 - offset, -208.0),
-		Vector2(-500.0 - offset, -145.0), Vector2(-385.0 - offset, -95.0),
-		Vector2(-385.0 - offset, 80.0), Vector2(-710.0 - offset, 135.0)
+func _make_radial_light_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.24, 0.62, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(1.0, 0.97, 0.82, 0.72),
+		Color(1.0, 0.78, 0.49, 0.36),
+		Color(1.0, 0.64, 0.34, 0.11),
+		Color(1.0, 0.56, 0.25, 0.0),
 	])
-	draw_colored_polygon(left_points, Color("#0b111c"))
-	draw_line(Vector2(-530.0 - offset, -208.0), Vector2(-500.0 - offset, -145.0),
-		Color(0.31, 0.43, 0.53, 0.28), 2.0, true)
-	draw_line(Vector2(-500.0 - offset, -145.0), Vector2(-385.0 - offset, -95.0),
-		Color(0.31, 0.43, 0.53, 0.20), 1.0, true)
-
-	# Stone courses and a few chipped seams, barely brighter than the facade.
-	for row in range(6):
-		var y := -145.0 + float(row) * 40.0
-		draw_line(Vector2(-710.0 - offset, y), Vector2(-390.0 - offset, y - 20.0),
-			Color(0.28, 0.36, 0.46, 0.095), 1.0, true)
-		for col in range(4):
-			var x := -660.0 + float(col) * 72.0 + (18.0 if row % 2 == 0 else 0.0)
-			draw_line(Vector2(x - offset, y - 4.0), Vector2(x + 9.0 - offset, y - 7.0),
-				Color(0.30, 0.37, 0.46, 0.10), 1.0, true)
-
-	# Right facade is taller and less regular, with a narrow lit service window.
-	var right_points := PackedVector2Array([
-		Vector2(395.0 - offset, -104.0), Vector2(465.0 - offset, -159.0),
-		Vector2(465.0 - offset, -207.0), Vector2(710.0 - offset, -252.0),
-		Vector2(710.0 - offset, 143.0), Vector2(395.0 - offset, 86.0)
-	])
-	draw_colored_polygon(right_points, Color("#0c111b"))
-	draw_line(Vector2(465.0 - offset, -207.0), Vector2(710.0 - offset, -252.0),
-		Color(0.34, 0.43, 0.53, 0.22), 2.0, true)
-	draw_line(Vector2(395.0 - offset, -104.0), Vector2(395.0 - offset, 86.0),
-		Color(0.29, 0.39, 0.50, 0.22), 2.0, true)
-
-	# Recessed shutter and one warm service light add a little story to the alley.
-	draw_rect(Rect2(480.0 - offset, -111.0, 84.0, 82.0), Color("#080d15"))
-	draw_rect(Rect2(490.0 - offset, -102.0, 64.0, 64.0), Color("#101723"))
-	for line_index in range(5):
-		var y := -92.0 + float(line_index) * 10.0
-		draw_line(Vector2(493.0 - offset, y), Vector2(550.0 - offset, y),
-			Color(0.31, 0.39, 0.48, 0.20), 1.0, true)
-	draw_rect(Rect2(621.0 - offset, -142.0, 14.0, 26.0), Color(0.57, 0.47, 0.31, 0.45))
-	draw_rect(Rect2(619.0 - offset, -145.0, 18.0, 3.0), Color(0.44, 0.49, 0.51, 0.25))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 128
+	texture.height = 128
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
 
 
-func _draw_street() -> void:
-	# Broad dark pavement keeps the characters and interactive geometry readable.
-	draw_rect(Rect2(-820.0, -26.0, 1640.0, 680.0), Color("#0a0f18"))
-	draw_rect(Rect2(-820.0, -28.0, 1640.0, 3.0), Color(0.33, 0.43, 0.52, 0.28))
-	draw_rect(Rect2(-820.0, -21.0, 1640.0, 11.0), Color(0.035, 0.055, 0.078, 0.88))
+func _build_street_lamps() -> void:
+	_light_texture = _make_radial_light_texture()
+	var lamp_definitions := [
+		{"name": "WestStreetLamp", "source_center": Vector2(203.0, 180.0), "energy": 0.72, "radius": lamp_restriction_radius},
+		{"name": "EastStreetLamp", "source_center": Vector2(553.0, 180.0), "energy": 0.66, "radius": lamp_restriction_radius * 0.92},
+	]
 
-	# Perspective seams taper towards the end of the alley, but remain understated.
-	for row in range(9):
-		var t := float(row) / 8.0
-		var y := 12.0 + t * 520.0
-		var half_width := 130.0 + t * 600.0
-		draw_line(Vector2(-half_width, y), Vector2(half_width, y),
-			Color(0.29, 0.37, 0.46, 0.10 + t * 0.025), 1.0, true)
+	for definition in lamp_definitions:
+		var light := PointLight2D.new()
+		light.name = String(definition["name"]) + "Light"
+		light.texture = _light_texture
+		light.color = Color(1.0, 0.77, 0.47, 1.0)
+		light.energy = float(definition["energy"])
+		light.texture_scale = 2.6
+		light.shadow_enabled = false
+		add_child(light)
 
-	for seam in range(16):
-		var base_x := float(seam) * 91.0 - 685.0
-		var start_y := 18.0 + float(seam % 3) * 6.0
-		draw_line(Vector2(base_x, start_y), Vector2(base_x + 38.0, 520.0),
-			Color(0.25, 0.34, 0.43, 0.065), 1.0, true)
+		var zone := Area2D.new()
+		zone.name = String(definition["name"]) + "ShadowRestriction"
+		zone.collision_layer = 0
+		zone.collision_mask = 0
+		zone.monitoring = false
+		zone.monitorable = false
+		var shape_node := CollisionShape2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = float(definition["radius"])
+		shape_node.shape = circle
+		zone.add_child(shape_node)
+		add_child(zone)
 
-	# Three shallow puddles pick up the moonlight; they are not emissive neon strips.
-	_draw_puddle(Vector2(-238.0, 178.0), 67.0, 11.0, Color(0.32, 0.48, 0.60, 0.12))
-	_draw_puddle(Vector2(172.0, 284.0), 94.0, 13.0, Color(0.29, 0.38, 0.54, 0.11))
-	_draw_puddle(Vector2(330.0, 103.0), 42.0, 8.0, Color(0.37, 0.46, 0.56, 0.10))
+		var source_center: Vector2 = definition["source_center"]
+		var art_center := source_center - SOURCE_SIZE * 0.5
+		var radius_value := float(definition["radius"])
+		_lamp_zones.append({
+			"art_center": art_center,
+			"scroll": props_parallax,
+			"light": light,
+			"zone": zone,
+			"radius": radius_value,
+		})
 
-	# Drain, slightly off-centre, so foreground details feel placed rather than tiled.
-	draw_circle(Vector2(-52.0, 351.0), 24.0, Color("#070b12"))
-	draw_arc(Vector2(-52.0, 351.0), 24.0, 0.0, TAU, 40, Color(0.31, 0.39, 0.47, 0.24), 1.5, true)
-	for slot in range(5):
-		var y := 339.0 + float(slot) * 6.0
-		draw_line(Vector2(-66.0, y), Vector2(-38.0, y), Color(0.29, 0.38, 0.47, 0.21), 1.0, true)
-
-
-func _draw_puddle(center: Vector2, radius_x: float, radius_y: float, tint: Color) -> void:
-	var points := PackedVector2Array()
-	for i in range(22):
-		var angle := TAU * float(i) / 22.0
-		var wobble := 0.88 + 0.12 * sin(float(i) * 2.7 + center.x)
-		points.append(center + Vector2(cos(angle) * radius_x * wobble, sin(angle) * radius_y * wobble))
-	draw_colored_polygon(points, tint)
-	draw_polyline(points, Color(tint.r + 0.08, tint.g + 0.09, tint.b + 0.10, tint.a * 0.75), 1.0, true)
-	draw_line(center + Vector2(-radius_x * 0.35, -1.0), center + Vector2(radius_x * 0.20, -2.0),
-		Color(0.60, 0.73, 0.81, tint.a * 0.60), 1.0, true)
-
-
-func _draw_lamps_and_steam() -> void:
-	# Only two fixtures light the alley; their placement creates the perspective.
-	for lamp_index in range(2):
-		var x := (-326.0 if lamp_index == 0 else 348.0) - fposmod(_camera_x * near_parallax, 300.0)
-		var top_y := -151.0 if lamp_index == 0 else -128.0
-		var base_y := 25.0 if lamp_index == 0 else 12.0
-		draw_line(Vector2(x, top_y), Vector2(x, base_y), Color("#202b38"), 4.0, true)
-		draw_line(Vector2(x - 3.0, top_y + 7.0), Vector2(x + 19.0, top_y + 7.0),
-			Color("#263647"), 3.0, true)
-		draw_circle(Vector2(x + 17.0, top_y + 7.0), 25.0, Color(0.40, 0.60, 0.73, 0.035))
-		draw_circle(Vector2(x + 17.0, top_y + 7.0), 7.0, Color(0.57, 0.70, 0.75, 0.27))
-		draw_line(Vector2(x + 17.0, top_y + 12.0), Vector2(x + 33.0, base_y),
-			Color(0.35, 0.49, 0.59, 0.035), 18.0, true)
-
-	# Steam leaks from a street grate in one slow, low ribbon.
-	for strand in range(3):
-		var offset := fposmod(_time * (5.5 + float(strand) * 1.3), 60.0)
-		var start := Vector2(215.0 + float(strand) * 9.0, 226.0 - offset)
-		draw_line(start, start + Vector2(36.0, -18.0), Color(0.45, 0.56, 0.64, 0.045), 5.0, true)
+		var base_energy := float(definition["energy"])
+		var flicker := create_tween().set_loops()
+		flicker.tween_property(light, "energy", base_energy * 0.82, randf_range(0.65, 1.25)).set_trans(Tween.TRANS_SINE)
+		flicker.tween_property(light, "energy", base_energy, randf_range(0.45, 1.1)).set_trans(Tween.TRANS_SINE)
 
 
-func _draw_weather() -> void:
-	for i in range(17):
-		var seed_x := fposmod(float(i * 83 + 19) * 0.618033989, 1.0)
-		var seed_y := fposmod(float(i * 47 + 7) * 0.754877666, 1.0)
-		var x := seed_x * 1000.0 - 500.0 + sin(_time * 0.22 + float(i)) * 4.0
-		var y := fposmod(seed_y * 560.0 + _time * (17.0 + float(i % 4) * 5.0), 560.0) - 280.0
-		draw_line(Vector2(x, y), Vector2(x - 1.5, y + 6.0),
-			Color(0.65, 0.76, 0.85, 0.075), 1.0, true)
+func is_shadow_restricted(world_position: Vector2) -> bool:
+	if not enable_lamp_restrictions:
+		return false
+	for lamp in _lamp_zones:
+		var zone := lamp["zone"] as Area2D
+		var radius_value := float(lamp["radius"])
+		if is_instance_valid(zone) and world_position.distance_squared_to(zone.global_position) <= radius_value * radius_value:
+			return true
+	return false
+
+
+func _build_weather() -> void:
+	if enable_fog:
+		var fog_texture := load("res://shadowbound_environment/fx/fog_puff.png") as Texture2D
+		if fog_texture != null:
+			_fog = CPUParticles2D.new()
+			_fog.name = "DriftingStreetFog"
+			_fog.texture = fog_texture
+			_fog.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_fog.amount = 10
+			_fog.lifetime = 18.0
+			_fog.preprocess = 18.0
+			_fog.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			_fog.emission_rect_extents = Vector2(640.0, 150.0)
+			_fog.direction = Vector2(1.0, -0.015)
+			_fog.spread = 8.0
+			_fog.initial_velocity_min = 3.0
+			_fog.initial_velocity_max = 8.0
+			_fog.gravity = Vector2.ZERO
+			_fog.scale_amount_min = 0.80
+			_fog.scale_amount_max = 1.65
+			_fog.color = Color(0.54, 0.72, 0.88, 0.14)
+			_fog.z_index = 0
+			add_child(_fog)
+
+	if enable_rain:
+		var rain_texture := load("res://shadowbound_environment/fx/rain_streak.png") as Texture2D
+		if rain_texture != null:
+			_rain = CPUParticles2D.new()
+			_rain.name = "CityRain"
+			_rain.texture = rain_texture
+			_rain.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_rain.amount = 180
+			_rain.lifetime = 1.45
+			_rain.preprocess = 1.45
+			_rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			_rain.emission_rect_extents = Vector2(900.0, 620.0)
+			_rain.direction = Vector2(0.13, 1.0)
+			_rain.spread = 7.0
+			_rain.initial_velocity_min = 260.0
+			_rain.initial_velocity_max = 390.0
+			_rain.gravity = Vector2(16.0, 75.0)
+			_rain.scale_amount_min = 0.8
+			_rain.scale_amount_max = 1.15
+			_rain.color = Color(0.60, 0.76, 0.91, 0.24)
+			_rain.z_index = 5
+			add_child(_rain)
+
+
+func get_shadow_restriction_areas() -> Array[Area2D]:
+	var result: Array[Area2D] = []
+	for lamp in _lamp_zones:
+		var zone := lamp["zone"] as Area2D
+		if is_instance_valid(zone):
+			result.append(zone)
+	return result

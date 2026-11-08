@@ -30,15 +30,34 @@ func _ready() -> void:
 	bar.size = size
 	add_child(bar)
 
-	for s in ["ready", "used", "pressed"]:
-		_tex[s] = load("res://shadowbound_fx/assets/ui/key_%s_%s.png" % [key_name, s])
+	var supplied_icons: Dictionary = {}
+	if key_name == "h":
+		supplied_icons = {
+			"ready": "res://shadowbound_environment/ui/key_h.png",
+			"used": "res://shadowbound_environment/ui/key_h_used.png",
+			"pressed": "res://shadowbound_environment/ui/key_h.png",
+		}
+	elif key_name == "tab":
+		supplied_icons = {
+			"ready": "res://shadowbound_environment/ui/key_tab.png",
+			"used": "res://shadowbound_environment/ui/key_tab_cd.png",
+			"pressed": "res://shadowbound_environment/ui/key_tab.png",
+		}
+	var use_supplied_icons := not supplied_icons.is_empty() and ResourceLoader.exists(String(supplied_icons["ready"]))
+	for state in ["ready", "used", "pressed"]:
+		var supplied_path := String(supplied_icons.get(state, ""))
+		if use_supplied_icons and ResourceLoader.exists(supplied_path):
+			_tex[state] = load(supplied_path)
+		else:
+			_tex[state] = load("res://shadowbound_fx/assets/ui/key_%s_%s.png" % [key_name, state])
 	_key = TextureRect.new()
 	_key.texture = _tex["ready"]
 	_key.position = Vector2(3, 2)
-	_key.scale = Vector2(0.68, 0.68)
+	var icon_scale := 1.0 if use_supplied_icons else 0.68
+	_key.scale = Vector2.ONE * icon_scale
 	add_child(_key)
 
-	var key_w := float((_tex["ready"] as Texture2D).get_width())
+	var key_w := float((_tex["ready"] as Texture2D).get_width()) * icon_scale
 	var title_label := Label.new()
 	title_label.text = title
 	title_label.position = Vector2(key_w * 0.68 + 8.0, 4)

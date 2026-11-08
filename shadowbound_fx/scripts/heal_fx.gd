@@ -7,7 +7,7 @@ extends Node2D
 
 signal finished
 
-const SHEET := "res://shadowbound_fx/assets/fx/heal/heal_sheet.png"
+const SHEET := "res://shadowbound_environment/fx/heal_sheet_8x1.png"
 const LIGHT := "res://shadowbound_fx/assets/fx/light_soft.png"
 const PLUS := "res://shadowbound_fx/assets/fx/particles/heal_plus_small.png"
 const FRAME := 96

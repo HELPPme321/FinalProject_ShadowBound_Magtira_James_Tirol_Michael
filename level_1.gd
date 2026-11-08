@@ -38,6 +38,9 @@ const SHADOW_SWITCH_FX_SCENE = preload("res://shadowbound_fx/scenes/ShadowSwitch
 @export var healing_cooldown: float = 8.0
 @export var healing_sound: AudioStream
 
+@export_group("Street lighting")
+@export var lamps_block_shadow_transition: bool = true
+
 var controlling_shadow: bool = false
 var current_health: float = 100.0
 var _transform_time_left: float = 0.0
@@ -56,6 +59,7 @@ var _switch_message: String = ""
 @onready var shadow: CharacterBody2D = $shadow
 @onready var camera: Camera2D = $Camera2D
 @onready var hud: CanvasLayer = get_node_or_null("GameHUD") as CanvasLayer
+@onready var city_backdrop: Node2D = get_node_or_null("CityBackdrop") as Node2D
 
 
 func _ready() -> void:
@@ -161,6 +165,10 @@ func _try_start_shadow_form() -> void:
 	if current_health <= 0.0:
 		_show_message("OPERATIVE UNAVAILABLE")
 		return
+	if lamps_block_shadow_transition and is_instance_valid(city_backdrop) and city_backdrop.has_method("is_shadow_restricted"):
+		if bool(city_backdrop.call("is_shadow_restricted", player.global_position)):
+			_show_message("SHADOW FORM BLOCKED IN LAMP LIGHT")
+			return
 
 	shadow.global_position = player.global_position + shadow_follow_offset
 	_begin_shadow_switch(true, "SHADOW FORM")
