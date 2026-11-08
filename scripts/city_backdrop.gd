@@ -56,6 +56,10 @@ func _refresh_layout() -> void:
 	_art_scale = maxf(_viewport_size.x / SOURCE_SIZE.x, _viewport_size.y / SOURCE_SIZE.y)
 	for layer in _layers:
 		var sprites: Array = layer["sprites"]
+		if not sprites.is_empty():
+			var first_sprite := sprites[0] as Sprite2D
+			if is_instance_valid(first_sprite) and first_sprite.texture != null:
+				layer["tile_width"] = float(first_sprite.texture.get_width()) * _art_scale
 		for sprite_variant in sprites:
 			var sprite := sprite_variant as Sprite2D
 			sprite.scale = Vector2.ONE * _art_scale
@@ -109,7 +113,9 @@ func _update_parallax() -> void:
 		var light := lamp["light"] as PointLight2D
 		var zone := lamp["zone"] as Area2D
 		light.position = lamp_position
-		zone.position = lamp_position
+		# Restrict the illuminated pavement beneath the fixture, not the lamp head.
+		# This keeps the initial player spawn outside the restriction zone.
+		zone.position = lamp_position + Vector2(0.0, 126.0)
 
 	if is_instance_valid(_rain):
 		_rain.global_position = camera_position
