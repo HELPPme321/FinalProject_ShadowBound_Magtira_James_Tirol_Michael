@@ -1,55 +1,476 @@
 [gd_scene format=3 uid="uid://pvy2pijpjff4"]
 
-[ext_resource type="PackedScene" uid="uid://bqxxenr316p83" path="res://wall.tscn" id="1_hbghi"]
 [ext_resource type="Script" uid="uid://cvwt0c7l7p0nu" path="res://level_1.gd" id="1_ihfcg"]
 [ext_resource type="PackedScene" uid="uid://b6ajjnj5jgudv" path="res://player.tscn" id="2_hn12h"]
 [ext_resource type="PackedScene" uid="uid://cdn8nu4j0j1ft" path="res://scenes/interactables/switch.tscn" id="3_5hph3"]
 [ext_resource type="PackedScene" uid="uid://d0lf81jvevava" path="res://scenes/interactables/door.tscn" id="4_j7kpp"]
-[ext_resource type="PackedScene" uid="uid://bog5ox4bqeewk" path="res://shadow.tscn" id="4_rka8t"]
+[ext_resource type="PackedScene" uid="uid://bog5ox4bqeewk" path="res://shadow.tscn" id="5_rka8t"]
+[ext_resource type="PackedScene" path="res://scenes/level_1_backdrop.tscn" id="6_city"]
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/world_block.tscn" id="8_wb"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/shadow_grate.tscn" id="9_sg"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/cover_alcove.tscn" id="10_ca"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/checkpoint.tscn" id="11_cp"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/room_hint_zone.tscn" id="12_rhz"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/exit_beacon.tscn" id="13_eb"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/night_watcher.tscn" id="14_nw"]
 
 [node name="Level 1" type="Node2D" unique_id=1240549064]
 script = ExtResource("1_ihfcg")
 
-[node name="Floor" type="ColorRect" parent="." unique_id=868337842]
-offset_left = -640.0
-offset_top = -360.0
-offset_right = 640.0
-offset_bottom = 360.0
+[node name="CityBackdrop" parent="." instance=ExtResource("6_city")]
 
-[node name="Walls" type="Node2D" parent="." unique_id=2086395931]
+[node name="WorldGeometry" type="Node2D" parent="."]
 
-[node name="WallTop" parent="Walls" unique_id=1358551688 instance=ExtResource("1_hbghi")]
-position = Vector2(0, -380)
+[node name="MainCausewayFloor" parent="WorldGeometry" instance=ExtResource("8_wb")]
+position = Vector2(3560, 330)
+size = Vector2(7240, 220)
+show_top_rim = true
+show_piers = true
 
-[node name="WallButtom" parent="Walls" unique_id=1106257255 instance=ExtResource("1_hbghi")]
-position = Vector2(0, 380)
+[node name="LeftBoundaryWall" parent="WorldGeometry" instance=ExtResource("8_wb")]
+position = Vector2(-48, 0)
+size = Vector2(24, 620)
+show_top_rim = false
 
-[node name="WallLeft" parent="Walls" unique_id=40239002 instance=ExtResource("1_hbghi")]
-position = Vector2(-660, 0)
+[node name="RightBoundaryWall" parent="WorldGeometry" instance=ExtResource("8_wb")]
+position = Vector2(7168, 0)
+size = Vector2(24, 620)
+show_top_rim = false
 
-[node name="WallRight" parent="Walls" unique_id=867174354 instance=ExtResource("1_hbghi")]
-position = Vector2(660, 0)
+[node name="Room1_Learn" type="Node2D" parent="."]
 
-[node name="Obstacle" parent="Walls" unique_id=2048062406 instance=ExtResource("1_hbghi")]
-position = Vector2(150, 0)
+[node name="Hint_Room1" parent="Room1_Learn" instance=ExtResource("12_rhz")]
+position = Vector2(340, 24)
+heading = "ROOM 01 // LEARN — THE OLD QUARTER"
+body_text = "[TAB] SHADOW FORM  •  FLOAT THROUGH GRATE  •  [E] FLIP SW-1"
+plaque_width = 390.0
 
-[node name="DividerTop" parent="Walls" unique_id=1348740211 instance=ExtResource("1_hbghi")]
-position = Vector2(300, -212)
-size = Vector2(40, 296)
+[node name="Door1" parent="Room1_Learn" node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
+position = Vector2(640, 156)
+size = Vector2(36, 128)
+switch_node = NodePath("../Switch1")
+allow_direct_human_open = false
+open_duration = 0.0
+door_label = "GATE 01"
 
-[node name="Switch" parent="." unique_id=1492597834 instance=ExtResource("3_5hph3")]
-position = Vector2(-100, 250)
+[node name="Grate1" parent="Room1_Learn" instance=ExtResource("9_sg")]
+position = Vector2(640, 28)
+size = Vector2(24, 128)
 
-[node name="Door" parent="." unique_id=245838569 node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
-position = Vector2(300, 0)
-size = Vector2(40, 128)
-switch_node = NodePath("../Switch")
+[node name="DividerCap1" parent="Room1_Learn" instance=ExtResource("8_wb")]
+position = Vector2(640, -106)
+size = Vector2(36, 140)
+show_top_rim = false
+
+[node name="Switch1" parent="Room1_Learn" instance=ExtResource("3_5hph3")]
+position = Vector2(860, 178)
+require_interact_key = true
+auto_reset_duration = 0.0
+switch_label = "SW-1"
+
+[node name="RoomArch1_2" parent="Room1_Learn" instance=ExtResource("8_wb")]
+position = Vector2(1110, -106)
+size = Vector2(44, 140)
+show_top_rim = false
+
+[node name="Room2_Combine" type="Node2D" parent="."]
+
+[node name="Checkpoint1" parent="Room2_Combine" instance=ExtResource("11_cp")]
+position = Vector2(1180, 220)
+checkpoint_id = 1
+room_index = 2
+room_stage_title = "ROOM 02 // COMBINE — TIMED SPLIT-POSITION"
+toast_message = "CHECKPOINT 1 — PARK HUMAN NEAR GATE BEFORE DEPLOYING SHADOW"
+
+[node name="Hint_Room2" parent="Room2_Combine" instance=ExtResource("12_rhz")]
+position = Vector2(1470, 24)
+heading = "ROOM 02 // COMBINE — 4.5s TIMED GATE"
+body_text = "PARK NEAR GATE  •  SHADOW THROUGH VENT TO SW-2  •  [TAB] EARLY & SPRINT!"
+plaque_width = 430.0
+
+[node name="Door2" parent="Room2_Combine" node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
+position = Vector2(1880, 156)
+size = Vector2(36, 128)
+switch_node = NodePath("../Switch2")
+allow_direct_human_open = false
+open_duration = 4.5
+door_label = "TIMED GATE 4.5s"
+
+[node name="VentCeiling2" parent="Room2_Combine" instance=ExtResource("8_wb")]
+position = Vector2(1880, -16)
+size = Vector2(440, 16)
+show_top_rim = true
+
+[node name="DividerCap2" parent="Room2_Combine" instance=ExtResource("8_wb")]
+position = Vector2(1880, -104)
+size = Vector2(36, 160)
+show_top_rim = false
+
+[node name="VentGrateLeft2" parent="Room2_Combine" instance=ExtResource("9_sg")]
+position = Vector2(1735, 89)
+size = Vector2(120, 14)
+
+[node name="DoorLintel2" parent="Room2_Combine" instance=ExtResource("8_wb")]
+position = Vector2(1880, 89)
+size = Vector2(170, 14)
+show_top_rim = true
+
+[node name="VentGrateMid2" parent="Room2_Combine" instance=ExtResource("9_sg")]
+position = Vector2(1880, 37)
+size = Vector2(22, 90)
+
+[node name="VentGrateRight2" parent="Room2_Combine" instance=ExtResource("9_sg")]
+position = Vector2(2025, 89)
+size = Vector2(120, 14)
+
+[node name="Switch2" parent="Room2_Combine" instance=ExtResource("3_5hph3")]
+position = Vector2(2110, 178)
+require_interact_key = true
+auto_reset_duration = 4.5
+switch_label = "SW-2 (4.5s)"
+
+[node name="RoomArch2_3" parent="Room2_Combine" instance=ExtResource("8_wb")]
+position = Vector2(2460, -106)
+size = Vector2(44, 140)
+show_top_rim = false
+
+[node name="Room3_Test" type="Node2D" parent="."]
+
+[node name="Checkpoint2" parent="Room3_Test" instance=ExtResource("11_cp")]
+position = Vector2(2540, 220)
+checkpoint_id = 2
+room_index = 3
+room_stage_title = "ROOM 03 // SUPPRESSION — LIGHT BREAKS SHADOW"
+toast_message = "CHECKPOINT 2 — LIGHT SEALS POWERS. USE COVER OR FLANK [LMB]!"
+
+[node name="Hint_Room3" parent="Room3_Test" instance=ExtResource("12_rhz")]
+position = Vector2(2770, -34)
+heading = "ROOM 03 // SUPPRESSION — LIGHT & AMBUSH"
+body_text = "FLASHLIGHT SEALS SHADOW — FLANK FROM BEHIND [LMB] OR USE COVER  •  FLIP SW-3"
+plaque_width = 450.0
+
+[node name="CoverAlcove_Entry" parent="Room3_Test" instance=ExtResource("10_ca")]
+position = Vector2(2770, 166)
+size = Vector2(92, 108)
+cover_style = 0
+include_trash_bags = true
+flip_props = false
+label_text = "COVER"
+
+[node name="CoverAlcove_Vent" parent="Room3_Test" instance=ExtResource("10_ca")]
+position = Vector2(3130, 166)
+size = Vector2(96, 108)
+cover_style = 1
+include_trash_bags = true
+flip_props = true
+label_text = "VENT COVER"
+
+[node name="NightWatcher" parent="Room3_Test" instance=ExtResource("14_nw")]
+position = Vector2(3250, 220)
+room_index = 3
+patrol_left_x = 2860.0
+patrol_right_x = 3310.0
+patrol_speed = 92.0
+flashlight_range = 200.0
+start_facing_right = false
+
+[node name="VentCeiling3" parent="Room3_Test" instance=ExtResource("8_wb")]
+position = Vector2(3265, -16)
+size = Vector2(400, 16)
+show_top_rim = true
+
+[node name="VentRightWall3" parent="Room3_Test" instance=ExtResource("8_wb")]
+position = Vector2(3457, 37)
+size = Vector2(16, 94)
+show_top_rim = false
+
+[node name="DividerCap3" parent="Room3_Test" instance=ExtResource("8_wb")]
+position = Vector2(3380, -104)
+size = Vector2(36, 160)
+show_top_rim = false
+
+[node name="VentEntryGrate3" parent="Room3_Test" instance=ExtResource("9_sg")]
+position = Vector2(3130, 89)
+size = Vector2(120, 14)
+
+[node name="VentFloor3" parent="Room3_Test" instance=ExtResource("8_wb")]
+position = Vector2(3325, 89)
+size = Vector2(270, 14)
+show_top_rim = true
+
+[node name="VentSecGrate3" parent="Room3_Test" instance=ExtResource("9_sg")]
+position = Vector2(3310, 37)
+size = Vector2(22, 90)
+
+[node name="Switch3" parent="Room3_Test" instance=ExtResource("3_5hph3")]
+position = Vector2(3390, 42)
+require_interact_key = true
+auto_reset_duration = 0.0
+switch_label = "SW-3"
+
+[node name="Door3" parent="Room3_Test" node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
+position = Vector2(3380, 156)
+size = Vector2(36, 128)
+switch_node = NodePath("../Switch3")
+allow_direct_human_open = false
+open_duration = 0.0
+door_label = "GATE 03"
+
+[node name="RoomArch3_4" parent="Room3_Test" instance=ExtResource("8_wb")]
+position = Vector2(3820, -106)
+size = Vector2(44, 140)
+show_top_rim = false
+
+[node name="Room4_Overpass" type="Node2D" parent="."]
+
+[node name="Checkpoint3" parent="Room4_Overpass" instance=ExtResource("11_cp")]
+position = Vector2(3920, 220)
+checkpoint_id = 3
+room_index = 4
+room_stage_title = "ROOM 04 // THE OVERPASS — VERTICAL AMBUSH"
+toast_message = "CHECKPOINT 3 — STAGGERED PATROLS ON FLOOR & CATWALK"
+
+[node name="Hint_Room4" parent="Room4_Overpass" instance=ExtResource("12_rhz")]
+position = Vector2(4160, -48)
+heading = "ROOM 04 // THE OVERPASS"
+body_text = "CLIMB CATWALK OR PHASE RAFTERS  •  AMBUSH GUARDS FROM BEHIND [LMB]  •  FLIP SW-4"
+plaque_width = 470.0
+
+[node name="OverpassStepLeft" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(4160, 140)
+size = Vector2(120, 14)
+show_top_rim = true
+is_one_way = true
+
+[node name="OverpassCatwalk" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(4560, 68)
+size = Vector2(640, 16)
+show_top_rim = true
+is_one_way = true
+
+[node name="OverpassStepRight" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(4960, 140)
+size = Vector2(120, 14)
+show_top_rim = true
+is_one_way = true
+
+[node name="CoverAlcove_R4" parent="Room4_Overpass" instance=ExtResource("10_ca")]
+position = Vector2(4480, 166)
+size = Vector2(96, 108)
+cover_style = 2
+include_trash_bags = true
+flip_props = false
+label_text = "COVER"
+
+[node name="NightWatcher_2" parent="Room4_Overpass" instance=ExtResource("14_nw")]
+position = Vector2(4680, 220)
+room_index = 4
+patrol_left_x = 4240.0
+patrol_right_x = 4940.0
+walkable_min_x = 4020.0
+walkable_max_x = 5080.0
+patrol_speed = 92.0
+flashlight_range = 200.0
+start_facing_right = false
+
+[node name="NightWatcher_3" parent="Room4_Overpass" instance=ExtResource("14_nw")]
+position = Vector2(4380, 60)
+room_index = 4
+patrol_left_x = 4280.0
+patrol_right_x = 4830.0
+walkable_min_x = 4265.0
+walkable_max_x = 4855.0
+patrol_speed = 86.0
+flashlight_range = 200.0
+start_facing_right = true
+
+[node name="RafterCeiling4" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(5040, -118)
+size = Vector2(440, 16)
+show_top_rim = true
+
+[node name="RafterRightWall4" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(5252, -64)
+size = Vector2(16, 108)
+show_top_rim = false
+
+[node name="DividerCap4" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(5140, -186)
+size = Vector2(36, 130)
+show_top_rim = false
+
+[node name="RafterMidWall4" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(5140, 38)
+size = Vector2(36, 108)
+show_top_rim = false
+
+[node name="RafterEntryGrate4" parent="Room4_Overpass" instance=ExtResource("9_sg")]
+position = Vector2(4880, -14)
+size = Vector2(120, 14)
+
+[node name="RafterFloor4" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(5095, -14)
+size = Vector2(310, 14)
+show_top_rim = true
+
+[node name="RafterSecGrate4" parent="Room4_Overpass" instance=ExtResource("9_sg")]
+position = Vector2(5060, -64)
+size = Vector2(22, 92)
+
+[node name="Switch4" parent="Room4_Overpass" instance=ExtResource("3_5hph3")]
+position = Vector2(5150, -58)
+require_interact_key = true
+auto_reset_duration = 0.0
+switch_label = "SW-4"
+
+[node name="Door4" parent="Room4_Overpass" node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
+position = Vector2(5140, 156)
+size = Vector2(36, 128)
+switch_node = NodePath("../Switch4")
+allow_direct_human_open = false
+open_duration = 0.0
+door_label = "OVERPASS GATE"
+
+[node name="RoomArch4_5" parent="Room4_Overpass" instance=ExtResource("8_wb")]
+position = Vector2(5430, -106)
+size = Vector2(44, 140)
+show_top_rim = false
+
+[node name="Room5_Courtyard" type="Node2D" parent="."]
+
+[node name="Checkpoint4" parent="Room5_Courtyard" instance=ExtResource("11_cp")]
+position = Vector2(5520, 220)
+checkpoint_id = 4
+room_index = 5
+room_stage_title = "ROOM 05 // LOCKDOWN COURTYARD — FINAL ESCAPE"
+toast_message = "CHECKPOINT 4 — FLIP BREAKER 5A, THEN VENT TO 5.0s EXIT GATE!"
+
+[node name="Hint_Room5" parent="Room5_Courtyard" instance=ExtResource("12_rhz")]
+position = Vector2(5770, -48)
+heading = "ROOM 05 // LOCKDOWN COURTYARD"
+body_text = "FLIP BREAKER 5A ON LEDGE  •  VENT LOOP TO 5.0s EXIT SW  •  ESCAPE TO BEACON!"
+plaque_width = 460.0
+
+[node name="CoverAlcove_R5A" parent="Room5_Courtyard" instance=ExtResource("10_ca")]
+position = Vector2(5860, 166)
+size = Vector2(96, 108)
+cover_style = 0
+include_trash_bags = true
+flip_props = true
+label_text = "COVER"
+
+[node name="CoverAlcove_R5B" parent="Room5_Courtyard" instance=ExtResource("10_ca")]
+position = Vector2(6380, 166)
+size = Vector2(96, 108)
+cover_style = 1
+include_trash_bags = true
+flip_props = false
+label_text = "VENT COVER"
+
+[node name="BreakerStep5" parent="Room5_Courtyard" instance=ExtResource("8_wb")]
+position = Vector2(5750, 140)
+size = Vector2(110, 14)
+show_top_rim = true
+is_one_way = true
+
+[node name="BreakerLedge5" parent="Room5_Courtyard" instance=ExtResource("8_wb")]
+position = Vector2(6080, 68)
+size = Vector2(460, 16)
+show_top_rim = true
+is_one_way = true
+
+[node name="NightWatcher_4" parent="Room5_Courtyard" instance=ExtResource("14_nw")]
+position = Vector2(6240, 220)
+room_index = 5
+patrol_left_x = 5880.0
+patrol_right_x = 6480.0
+walkable_min_x = 5620.0
+walkable_max_x = 6560.0
+patrol_speed = 96.0
+flashlight_range = 200.0
+start_facing_right = false
+
+[node name="NightWatcher_5" parent="Room5_Courtyard" instance=ExtResource("14_nw")]
+position = Vector2(6020, 60)
+room_index = 5
+patrol_left_x = 5890.0
+patrol_right_x = 6260.0
+walkable_min_x = 5875.0
+walkable_max_x = 6285.0
+patrol_speed = 88.0
+flashlight_range = 200.0
+start_facing_right = true
+
+[node name="Switch5A" parent="Room5_Courtyard" instance=ExtResource("3_5hph3")]
+position = Vector2(6240, 18)
+require_interact_key = true
+auto_reset_duration = 0.0
+switch_label = "BREAKER 5A"
+
+[node name="VentCeiling5" parent="Room5_Courtyard" instance=ExtResource("8_wb")]
+position = Vector2(6530, -16)
+size = Vector2(420, 16)
+show_top_rim = true
+
+[node name="VentRightWall5" parent="Room5_Courtyard" instance=ExtResource("8_wb")]
+position = Vector2(6732, 37)
+size = Vector2(16, 94)
+show_top_rim = false
+
+[node name="DividerCap5" parent="Room5_Courtyard" instance=ExtResource("8_wb")]
+position = Vector2(6640, -104)
+size = Vector2(36, 160)
+show_top_rim = false
+
+[node name="VentEntryGrate5" parent="Room5_Courtyard" instance=ExtResource("9_sg")]
+position = Vector2(6380, 89)
+size = Vector2(120, 14)
+
+[node name="VentFloor5" parent="Room5_Courtyard" instance=ExtResource("8_wb")]
+position = Vector2(6585, 89)
+size = Vector2(290, 14)
+show_top_rim = true
+
+[node name="SecurityShutter5A" parent="Room5_Courtyard" node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
+position = Vector2(6490, 37)
+size = Vector2(24, 90)
+switch_node = NodePath("../Switch5A")
+allow_direct_human_open = false
+open_duration = 0.0
+door_label = "VENT LOCK"
+
+[node name="VentSecGrate5" parent="Room5_Courtyard" instance=ExtResource("9_sg")]
+position = Vector2(6570, 37)
+size = Vector2(22, 90)
+
+[node name="Switch5B" parent="Room5_Courtyard" instance=ExtResource("3_5hph3")]
+position = Vector2(6650, 42)
+require_interact_key = true
+auto_reset_duration = 5.0
+switch_label = "EXIT SW 5s"
+
+[node name="ExitDoor" parent="Room5_Courtyard" node_paths=PackedStringArray("switch_node") instance=ExtResource("4_j7kpp")]
+position = Vector2(6640, 156)
+size = Vector2(36, 128)
+switch_node = NodePath("../Switch5B")
+allow_direct_human_open = false
+open_duration = 5.0
+door_label = "EXIT GATE 5.0s"
+
+[node name="ExitBeacon" parent="Room5_Courtyard" instance=ExtResource("13_eb")]
+position = Vector2(6920, 220)
 
 [node name="Player" parent="." unique_id=410804755 instance=ExtResource("2_hn12h")]
-position = Vector2(-400, 0)
+position = Vector2(120, 220)
 
-[node name="shadow" parent="." unique_id=955232049 instance=ExtResource("4_rka8t")]
-position = Vector2(-400, 80)
+[node name="shadow" parent="." unique_id=955232049 instance=ExtResource("5_rka8t")]
+position = Vector2(78, 188)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1442650813]
-zoom = Vector2(1.5, 1.5)
+position = Vector2(160, 180)
+zoom = Vector2(1, 1)
+
+[node name="GameHUD" type="CanvasLayer" parent="."]
+layer = 20
+script = ExtResource("7_hud")

@@ -1,0 +1,708 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/facility_a4.gd" id="1"]
+[ext_resource type="PackedScene" path="res://player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://shadow.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/world_block.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/checkpoint.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/room_hint_zone.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/switch.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/exit_beacon.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/shadow_grate.tscn" id="11"]
+[ext_resource type="Texture2D" path="res://assets/props/delivery_parcel.png" id="12"]
+[ext_resource type="Script" path="res://scripts/facility_memory_pad.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/facility_manifold.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/facility_valve.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/facility_steam.gd" id="16"]
+[ext_resource type="Texture2D" path="res://assets/chapters/facility_a4_1.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/chapters/facility_a4_2.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/chapters/facility_a4_3.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/chapters/facility_a4_4.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/chapters/facility_a4_5.png" id="25"]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/mechanic.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mechanic_dialogue.tscn" id="18"]
+[ext_resource type="Script" path="res://scripts/facility_optics.gd" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/facility_mirror_panel.tscn" id="20"]
+
+[ext_resource type="Texture2D" path="res://assets/facility_puzzles/scanner_states.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/facility_puzzles/valve_states.png" id="27"]
+[ext_resource type="Script" path="res://scripts/facility_scanner_console.gd" id="28"]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/facility_enemy.tscn" id="29"]
+
+[sub_resource type="RectangleShape2D" id="MemoryArea"]
+size = Vector2(88, 86)
+
+[sub_resource type="RectangleShape2D" id="ParcelArea"]
+size = Vector2(56, 62)
+
+[node name="Level4" type="Node2D"]
+script = ExtResource("1")
+
+[node name="CityBackdrop" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Chamber1" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(1500, -32)
+scale = Vector2(1.4648438, 1.15)
+texture = ExtResource("21")
+modulate = Color(0.81, 0.90, 0.98, 1)
+
+[node name="Chamber2" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(4550, -51)
+scale = Vector2(1.4285714, 1.15)
+texture = ExtResource("22")
+modulate = Color(0.81, 0.90, 0.98, 1)
+
+[node name="Chamber3" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(7675, -52)
+scale = Vector2(1.4502762, 1.15)
+texture = ExtResource("23")
+modulate = Color(0.81, 0.90, 0.98, 1)
+
+[node name="Chamber4" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(10800, -51)
+scale = Vector2(1.4272560, 1.15)
+texture = ExtResource("24")
+modulate = Color(0.81, 0.90, 0.98, 1)
+
+[node name="Chamber5" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(13295, -21)
+scale = Vector2(0.8701657, 1.15)
+texture = ExtResource("25")
+modulate = Color(0.81, 0.90, 0.98, 1)
+
+[node name="WestWall" parent="." instance=ExtResource("5")]
+position = Vector2(-42, 0)
+size = Vector2(44, 760)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="EastWall" parent="." instance=ExtResource("5")]
+position = Vector2(14262, 0)
+size = Vector2(44, 760)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="IntakeDeck" parent="." instance=ExtResource("5")]
+position = Vector2(340, 330)
+size = Vector2(760, 220)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="IntakeStep" parent="." instance=ExtResource("5")]
+position = Vector2(850, 240)
+size = Vector2(152, 90)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="MainDeck" parent="." instance=ExtResource("5")]
+position = Vector2(3190, 330)
+size = Vector2(4420, 220)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="ExperimentStep" parent="." instance=ExtResource("5")]
+position = Vector2(5545, 242)
+size = Vector2(150, 90)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="ResearchApproach" parent="." instance=ExtResource("5")]
+position = Vector2(6565, 330)
+size = Vector2(1750, 220)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="ResearchStep" parent="." instance=ExtResource("5")]
+position = Vector2(7605, 237)
+size = Vector2(150, 84)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="LabApproach" parent="." instance=ExtResource("5")]
+position = Vector2(8900, 330)
+size = Vector2(2280, 220)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="PrepStep" parent="." instance=ExtResource("5")]
+position = Vector2(10175, 242)
+size = Vector2(148, 90)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="ArenaApproach" parent="." instance=ExtResource("5")]
+position = Vector2(11330, 330)
+size = Vector2(2040, 220)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="ArenaFloor" parent="." instance=ExtResource("5")]
+position = Vector2(13295, 330)
+size = Vector2(1890, 220)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="IntakeCrates" parent="." instance=ExtResource("5")]
+position = Vector2(1400, 201)
+size = Vector2(115, 38)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="IntakeCatwalk" parent="." instance=ExtResource("5")]
+position = Vector2(1605, 136)
+size = Vector2(190, 16)
+core_color = Color(0.085, 0.17, 0.22, 1)
+is_one_way = true
+
+[node name="IntakeBoothFloor" parent="." instance=ExtResource("5")]
+position = Vector2(2157, 108)
+size = Vector2(146, 14)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="IntakeBoothCap" parent="." instance=ExtResource("5")]
+position = Vector2(2105, -2)
+size = Vector2(250, 16)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="IntakeBoothEnd" parent="." instance=ExtResource("5")]
+position = Vector2(2230, 51)
+size = Vector2(16, 110)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="IntakeHatch" parent="." instance=ExtResource("11")]
+position = Vector2(2032, 108)
+size = Vector2(104, 14)
+
+[node name="Prompt" type="Label" parent="IntakeHatch"]
+offset_left = -110.0
+offset_top = 9.0
+offset_right = 110.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(1, 0.8, 0.47, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "SHADOW HATCH  [W] RISE"
+horizontal_alignment = 1
+
+[node name="EntrySign" parent="." instance=ExtResource("7")]
+position = Vector2(380, 85)
+heading = "F-04 // FACILITY INTAKE"
+body_text = "Cross the inspection trench. [W] Jump. [Q] Dash."
+plaque_width = 448.0
+
+[node name="IntakeSign" parent="." instance=ExtResource("7")]
+position = Vector2(1975, -56)
+heading = "INTAKE INTERLOCK"
+body_text = "Use shadow to pull the fuse above. The airlock opens automatically."
+plaque_width = 448.0
+
+[node name="IntakeFuse" parent="." instance=ExtResource("8")]
+position = Vector2(2110, 60)
+who_can_activate = 0
+switch_label = "INTAKE FUSE"
+auto_reset_duration = 0
+
+[node name="IntakeGate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("9")]
+position = Vector2(2690, 52)
+size = Vector2(48, 336)
+door_label = "INTAKE AIRLOCK"
+allow_direct_human_open = false
+open_duration = 0
+switch_node = NodePath("../IntakeFuse")
+
+[node name="ExperimentCheckpoint" parent="." instance=ExtResource("6")]
+position = Vector2(3140, 220)
+room_index = 2
+checkpoint_id = 2
+toast_message = "CHECKPOINT // EXPERIMENT CORRIDOR"
+
+[node name="ExperimentCrate" parent="." instance=ExtResource("5")]
+position = Vector2(3620, 198)
+size = Vector2(154, 44)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="ExperimentCatwalk" parent="." instance=ExtResource("5")]
+position = Vector2(3940, 132)
+size = Vector2(405, 18)
+core_color = Color(0.085, 0.17, 0.22, 1)
+is_one_way = true
+
+[node name="MemorySign" parent="." instance=ExtResource("7")]
+position = Vector2(4520, 44)
+heading = "SHADOW MEMORY"
+body_text = "Hold shadow at the floor scanner. When saved, head right to PLAYBACK."
+plaque_width = 448.0
+
+[node name="PlaybackSign" parent="." instance=ExtResource("7")]
+position = Vector2(5200, 78)
+heading = "PLAYBACK OVERRIDE"
+body_text = "Press [E] as human, then jump and dash. The gate stays open for 12 seconds."
+plaque_width = 448.0
+
+[node name="MemoryPlayback" parent="." node_paths=PackedStringArray("required_switch") instance=ExtResource("8")]
+position = Vector2(5210, 184)
+who_can_activate = 1
+switch_label = "PLAYBACK"
+auto_reset_duration = 12
+required_switch = NodePath("../MemoryPad")
+
+[node name="MemoryGate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("9")]
+position = Vector2(5940, 52)
+size = Vector2(48, 336)
+door_label = "MEMORY AIRLOCK"
+allow_direct_human_open = false
+open_duration = 12
+switch_node = NodePath("../MemoryPlayback")
+
+[node name="ResearchCheckpoint" parent="." instance=ExtResource("6")]
+position = Vector2(6230, 220)
+room_index = 3
+checkpoint_id = 3
+toast_message = "CHECKPOINT // RESEARCH AND ANALYSIS"
+
+[node name="ResearchCrates" parent="." instance=ExtResource("5")]
+position = Vector2(6890, 191)
+size = Vector2(120, 58)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="ResearchCatwalk" parent="." instance=ExtResource("5")]
+position = Vector2(7150, 129)
+size = Vector2(230, 18)
+core_color = Color(0.085, 0.17, 0.22, 1)
+is_one_way = true
+
+[node name="ValveStep" parent="." instance=ExtResource("5")]
+position = Vector2(8135, 166)
+size = Vector2(125, 18)
+core_color = Color(0.085, 0.17, 0.22, 1)
+is_one_way = true
+
+[node name="ValveCatwalk" parent="." instance=ExtResource("5")]
+position = Vector2(8355, 116)
+size = Vector2(275, 18)
+core_color = Color(0.085, 0.17, 0.22, 1)
+is_one_way = true
+
+[node name="ResearchSign" parent="." instance=ExtResource("7")]
+position = Vector2(6505, 73)
+heading = "A-4 // COOLANT MANIFOLD"
+body_text = "Cross the coolant trench. Restore flow in lines A, B and C."
+plaque_width = 448.0
+
+[node name="ManifoldSign" parent="." instance=ExtResource("7")]
+position = Vector2(8500, -51)
+heading = "COOLANT ROUTING"
+body_text = "Shadow [E] flips the lines listed on each valve. Make all three FLOW."
+plaque_width = 448.0
+
+[node name="ValveA" type="Node2D" parent="." node_paths=PackedStringArray("manifold")]
+position = Vector2(7930, 183)
+script = ExtResource("15")
+lines = 1
+manifold = NodePath("../Manifold")
+
+[node name="Wheel" type="Sprite2D" parent="ValveA"]
+position = Vector2(0, 0)
+scale = Vector2(0.78, 0.78)
+texture_filter = 1
+texture = ExtResource("27")
+hframes = 5
+
+[node name="Prompt" type="Label" parent="ValveA"]
+offset_left = -66.0
+offset_top = 20.0
+offset_right = 66.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.76, 0.91, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.045, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="ValveA"]
+offset_left = -58.0
+offset_top = -66.0
+offset_right = 58.0
+offset_bottom = -29.0
+theme_override_colors/font_color = Color(0.52, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.045, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "VALVE 1
+FLIPS A"
+horizontal_alignment = 1
+
+[node name="ValveAB" type="Node2D" parent="." node_paths=PackedStringArray("manifold")]
+position = Vector2(8345, 76)
+script = ExtResource("15")
+lines = 3
+manifold = NodePath("../Manifold")
+
+[node name="Wheel" type="Sprite2D" parent="ValveAB"]
+position = Vector2(0, 0)
+scale = Vector2(0.78, 0.78)
+texture_filter = 1
+texture = ExtResource("27")
+hframes = 5
+
+[node name="Prompt" type="Label" parent="ValveAB"]
+offset_left = -66.0
+offset_top = 20.0
+offset_right = 66.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.76, 0.91, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.045, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="ValveAB"]
+offset_left = -58.0
+offset_top = -66.0
+offset_right = 58.0
+offset_bottom = -29.0
+theme_override_colors/font_color = Color(0.52, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.045, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "VALVE 2
+FLIPS A + B"
+horizontal_alignment = 1
+
+[node name="ValveBC" type="Node2D" parent="." node_paths=PackedStringArray("manifold")]
+position = Vector2(8820, 183)
+script = ExtResource("15")
+lines = 6
+manifold = NodePath("../Manifold")
+
+[node name="Wheel" type="Sprite2D" parent="ValveBC"]
+position = Vector2(0, 0)
+scale = Vector2(0.78, 0.78)
+texture_filter = 1
+texture = ExtResource("27")
+hframes = 5
+
+[node name="Prompt" type="Label" parent="ValveBC"]
+offset_left = -66.0
+offset_top = 20.0
+offset_right = 66.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.76, 0.91, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.045, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="ValveBC"]
+offset_left = -58.0
+offset_top = -66.0
+offset_right = 58.0
+offset_bottom = -29.0
+theme_override_colors/font_color = Color(0.52, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.045, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "VALVE 3
+FLIPS B + C"
+horizontal_alignment = 1
+
+[node name="ManifoldGate" parent="." instance=ExtResource("9")]
+position = Vector2(9145, 52)
+size = Vector2(48, 336)
+door_label = "COOLANT AIRLOCK"
+allow_direct_human_open = false
+open_duration = 0
+
+[node name="PrepCheckpoint" parent="." instance=ExtResource("6")]
+position = Vector2(9410, 220)
+room_index = 4
+checkpoint_id = 4
+toast_message = "CHECKPOINT // SUBJECT PREP"
+
+[node name="PrepEntrySign" parent="." instance=ExtResource("7")]
+position = Vector2(10415, 65)
+heading = "A-4 // SUBJECT PREP"
+body_text = "Amber strips warn before steam vents fire. Wait for the vents to clear."
+plaque_width = 448.0
+
+[node name="Optics" type="Node2D" parent="." node_paths=PackedStringArray("panels")]
+texture_filter = 1
+position = Vector2(9680, 105)
+script = ExtResource("19")
+panels = [NodePath("../Mirror1"), NodePath("../Mirror2"), NodePath("../Mirror3")]
+
+[node name="Status" type="Label" parent="Optics"]
+offset_left = -184.0
+offset_top = -180.0
+offset_right = 184.0
+offset_bottom = -151.0
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Mirror1" parent="." node_paths=PackedStringArray("optics") instance=ExtResource("20")]
+position = Vector2(9565, 185)
+mirror_index = 0
+optics = NodePath("../Optics")
+
+[node name="Mirror2" parent="." node_paths=PackedStringArray("optics") instance=ExtResource("20")]
+position = Vector2(9680, 185)
+mirror_index = 1
+optics = NodePath("../Optics")
+
+[node name="Mirror3" parent="." node_paths=PackedStringArray("optics") instance=ExtResource("20")]
+position = Vector2(9795, 185)
+mirror_index = 2
+optics = NodePath("../Optics")
+
+[node name="OpticsGate" parent="." instance=ExtResource("9")]
+position = Vector2(9965, 52)
+size = Vector2(48, 336)
+door_label = "OPTICAL INTERLOCK"
+allow_direct_human_open = false
+
+[node name="PrepScanSign" parent="." instance=ExtResource("7")]
+position = Vector2(11230, 77)
+heading = "PARCEL ACCESS"
+body_text = "Scan the manifest as human. Use shadow at AUTHORIZE to open the airlock."
+plaque_width = 448.0
+
+[node name="PrepCrate" parent="." instance=ExtResource("5")]
+position = Vector2(11030, 201)
+size = Vector2(80, 38)
+core_color = Color(0.085, 0.17, 0.22, 1)
+
+[node name="PrepScan" parent="." instance=ExtResource("8")]
+position = Vector2(11300, 184)
+who_can_activate = 1
+switch_label = "SCAN MANIFEST"
+auto_reset_duration = 0
+script = ExtResource("28")
+
+[node name="Scanner" type="Sprite2D" parent="PrepScan"]
+texture_filter = 1
+z_index = 1
+position = Vector2(0, -6)
+scale = Vector2(0.71, 0.71)
+texture = ExtResource("26")
+hframes = 5
+
+[node name="PrepAuthorize" parent="." node_paths=PackedStringArray("required_switch") instance=ExtResource("8")]
+position = Vector2(11620, 184)
+who_can_activate = 0
+switch_label = "AUTHORIZE"
+auto_reset_duration = 0
+required_switch = NodePath("../PrepScan")
+script = ExtResource("28")
+
+[node name="Scanner" type="Sprite2D" parent="PrepAuthorize"]
+texture_filter = 1
+z_index = 1
+position = Vector2(0, -6)
+scale = Vector2(0.71, 0.71)
+texture = ExtResource("26")
+hframes = 5
+
+[node name="PrepGate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("9")]
+position = Vector2(12220, 52)
+size = Vector2(48, 336)
+door_label = "REACTOR AIRLOCK"
+allow_direct_human_open = false
+open_duration = 0
+switch_node = NodePath("../PrepAuthorize")
+
+[node name="ArenaCheckpoint" parent="." instance=ExtResource("6")]
+position = Vector2(12580, 220)
+room_index = 5
+checkpoint_id = 5
+toast_message = "CHECKPOINT // REACTOR CONTROL BAY"
+
+[node name="ArenaSign" parent="." instance=ExtResource("7")]
+position = Vector2(12690, 29)
+heading = "REACTOR CONTROL BAY"
+body_text = "Defeat Kael. Block [F], dodge [Q], and jump over ground shocks."
+plaque_width = 452.0
+
+[node name="MemoryPad" type="Area2D" parent="."]
+position = Vector2(4670, 169)
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("13")
+
+
+[node name="Scanner" type="Sprite2D" parent="MemoryPad"]
+texture_filter = 1
+z_index = -1
+position = Vector2(0, 5)
+scale = Vector2(0.76, 0.76)
+texture = ExtResource("26")
+hframes = 5
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MemoryPad"]
+shape = SubResource("MemoryArea")
+
+[node name="Readout" type="Label" parent="MemoryPad"]
+offset_left = -112.0
+offset_top = -75.0
+offset_right = 112.0
+offset_bottom = -55.0
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.07, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+
+[node name="Manifold" type="Node2D" parent="."]
+position = Vector2(8500, -20)
+script = ExtResource("14")
+
+[node name="Panel" type="ColorRect" parent="Manifold"]
+offset_left = -142.0
+offset_top = -2.0
+offset_right = 142.0
+offset_bottom = 27.0
+color = Color(0.025, 0.08, 0.11, 0.95)
+mouse_filter = 2
+
+[node name="Readout" type="Label" parent="Manifold"]
+offset_left = -140.0
+offset_right = 140.0
+offset_bottom = 24.0
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="SteamFirst" type="Node2D" parent="."]
+position = Vector2(10620, 220)
+script = ExtResource("16")
+
+[node name="SteamSecond" type="Node2D" parent="."]
+position = Vector2(10910, 220)
+script = ExtResource("16")
+offset_seconds = 1.4
+
+[node name="ParcelDrop" type="Area2D" parent="."]
+visible = false
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ParcelDrop"]
+shape = SubResource("ParcelArea")
+
+[node name="Parcel" type="Sprite2D" parent="ParcelDrop"]
+texture = ExtResource("12")
+scale = Vector2(0.9, 0.9)
+
+[node name="Marker" type="Label" parent="ParcelDrop"]
+offset_left = -85.0
+offset_top = -47.0
+offset_right = 85.0
+offset_bottom = -26.0
+theme_override_colors/font_color = Color(0.67, 1, 0.87, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 5
+text = "RECOVER PARCEL"
+horizontal_alignment = 1
+
+[node name="BossExitDoor" parent="." instance=ExtResource("9")]
+position = Vector2(14005, 52)
+size = Vector2(48, 336)
+door_label = "EXIT AIRLOCK"
+allow_direct_human_open = false
+open_duration = 0
+
+[node name="DeliveryBeacon" parent="." instance=ExtResource("10")]
+position = Vector2(14115, 220)
+visible = false
+monitoring = false
+
+[node name="ExitPrompt" type="Label" parent="DeliveryBeacon"]
+offset_left = -74.0
+offset_top = -102.0
+offset_right = 74.0
+offset_bottom = -80.0
+theme_override_colors/font_color = Color(0.941, 0.933, 0.914, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.04, 0.96)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "[E] EXIT"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="IntakeLabGuard" parent="." instance=ExtResource("29")]
+position = Vector2(1770, 220)
+room_index = 1
+patrol_left_x = 1715
+patrol_right_x = 1855
+walkable_min_x = 1708
+walkable_max_x = 1870
+patrol_speed = 66.0
+flashlight_range = 112.0
+
+[node name="ExperimentLabGuard" parent="." instance=ExtResource("29")]
+position = Vector2(3460, 220)
+room_index = 2
+patrol_left_x = 3340
+patrol_right_x = 3510
+walkable_min_x = 3325
+walkable_max_x = 3525
+patrol_speed = 69.0
+flashlight_range = 119.0
+
+[node name="ResearchScientist" parent="." instance=ExtResource("29")]
+position = Vector2(6660, 220)
+room_index = 3
+role = 1
+patrol_left_x = 6530
+patrol_right_x = 6755
+walkable_min_x = 6505
+walkable_max_x = 6775
+patrol_speed = 59.0
+alert_speed = 145.0
+flashlight_range = 89.0
+max_health = 50
+attack_damage = 17
+attack_cooldown = 1.33
+
+[node name="PrepScientist" parent="." instance=ExtResource("29")]
+position = Vector2(11120, 220)
+room_index = 4
+role = 1
+patrol_left_x = 11092
+patrol_right_x = 11155
+walkable_min_x = 11090
+walkable_max_x = 11166
+patrol_speed = 55.0
+alert_speed = 141.0
+flashlight_range = 84.0
+max_health = 50
+attack_damage = 16
+attack_cooldown = 1.37
+
+[node name="MechanicDialogue" parent="." instance=ExtResource("18")]
+
+[node name="MemoryMechanic" parent="." node_paths=PackedStringArray("dialogue") instance=ExtResource("17")]
+position = Vector2(4340, 220)
+dialogue = NodePath("../MechanicDialogue")
+hint = "That scanner needs a steady shadow print. Hold still inside the blue frame until the readout says the print is saved."
+solution = "Press TAB and move the shadow into the floor scanner. Hold still until the print is saved. Return with TAB, walk right, and press E at PLAYBACK. You have 12 seconds to jump and dash across the trench."
+
+[node name="CoolantMechanic" parent="." node_paths=PackedStringArray("dialogue") instance=ExtResource("17")]
+position = Vector2(7802, 220)
+dialogue = NodePath("../MechanicDialogue")
+hint = "Each valve flips every line listed on its plate. Watch the flow display after each change. The gate needs A, B, and C flowing together."
+solution = "From the starting flow, turn valves 1, 2, and 3 once each as the shadow, in any order. If you have already changed one, check the display. The gate opens when all three lines read FLOW."
+
+[node name="OpticsMechanic" parent="." node_paths=PackedStringArray("dialogue") instance=ExtResource("17")]
+position = Vector2(9395, 220)
+dialogue = NodePath("../MechanicDialogue")
+hint = "Follow the beam from IN. Send it up at M1, across at M2, then down into the receiver at M3. Your shadow turns the mirrors."
+solution = "Set M1 and M2 to SLASH and M3 to BACKSLASH. From PASS, press E once at M1, once at M2, and twice at M3. You can return to your body to recharge between mirrors."
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(120, 220)
+
+[node name="shadow" parent="." instance=ExtResource("3")]
+position = Vector2(78, 188)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 180)
+
+[node name="GameHUD" type="CanvasLayer" parent="."]
+layer = 20
+script = ExtResource("4")
+boss_display_name = "DR. VORREN KAEL // HEAD SCIENTIST"

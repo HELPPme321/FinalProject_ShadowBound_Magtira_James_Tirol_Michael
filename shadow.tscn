@@ -1,29 +1,250 @@
 [gd_scene format=3 uid="uid://bog5ox4bqeewk"]
 
-[ext_resource type="Script" uid="uid://b0qnwca2qjij3" path="res://shadow.gd" id="1_6pqxc"]
+[ext_resource type="Texture2D" path="res://sprites/shadow_wraith/familiar_atlas.png" id="1_familiar"]
+[ext_resource type="Script" uid="uid://b0qnwca2qjij3" path="res://shadow.gd" id="5_script"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_wp5od"]
-size = Vector2(48, 48)
+[sub_resource type="AtlasTexture" id="Familiar_0_0"]
+atlas = ExtResource("1_familiar")
+region = Rect2(0, 0, 320, 256)
+filter_clip = true
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_k56px"]
-size = Vector2(32, 32)
+[sub_resource type="AtlasTexture" id="Familiar_0_1"]
+atlas = ExtResource("1_familiar")
+region = Rect2(320, 0, 320, 256)
+filter_clip = true
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vkdpk"]
-size = Vector2(28, 28)
+[sub_resource type="AtlasTexture" id="Familiar_0_2"]
+atlas = ExtResource("1_familiar")
+region = Rect2(640, 0, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_0_3"]
+atlas = ExtResource("1_familiar")
+region = Rect2(960, 0, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_0_4"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1280, 0, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_0_5"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1600, 0, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_0_6"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1920, 0, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_0_7"]
+atlas = ExtResource("1_familiar")
+region = Rect2(2240, 0, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_0"]
+atlas = ExtResource("1_familiar")
+region = Rect2(0, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_1"]
+atlas = ExtResource("1_familiar")
+region = Rect2(320, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_2"]
+atlas = ExtResource("1_familiar")
+region = Rect2(640, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_3"]
+atlas = ExtResource("1_familiar")
+region = Rect2(960, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_4"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1280, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_5"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1600, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_6"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1920, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_1_7"]
+atlas = ExtResource("1_familiar")
+region = Rect2(2240, 256, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_0"]
+atlas = ExtResource("1_familiar")
+region = Rect2(0, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_1"]
+atlas = ExtResource("1_familiar")
+region = Rect2(320, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_2"]
+atlas = ExtResource("1_familiar")
+region = Rect2(640, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_3"]
+atlas = ExtResource("1_familiar")
+region = Rect2(960, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_4"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1280, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_5"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1600, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_6"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1920, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_7"]
+atlas = ExtResource("1_familiar")
+region = Rect2(2240, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_8"]
+atlas = ExtResource("1_familiar")
+region = Rect2(2560, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_9"]
+atlas = ExtResource("1_familiar")
+region = Rect2(2880, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_10"]
+atlas = ExtResource("1_familiar")
+region = Rect2(3200, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_2_11"]
+atlas = ExtResource("1_familiar")
+region = Rect2(3520, 512, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_3_0"]
+atlas = ExtResource("1_familiar")
+region = Rect2(0, 768, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_3_1"]
+atlas = ExtResource("1_familiar")
+region = Rect2(320, 768, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_3_2"]
+atlas = ExtResource("1_familiar")
+region = Rect2(640, 768, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_3_3"]
+atlas = ExtResource("1_familiar")
+region = Rect2(960, 768, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_3_4"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1280, 768, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_3_5"]
+atlas = ExtResource("1_familiar")
+region = Rect2(1600, 768, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_4_0"]
+atlas = ExtResource("1_familiar")
+region = Rect2(0, 1024, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_4_1"]
+atlas = ExtResource("1_familiar")
+region = Rect2(320, 1024, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_4_2"]
+atlas = ExtResource("1_familiar")
+region = Rect2(640, 1024, 320, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Familiar_4_3"]
+atlas = ExtResource("1_familiar")
+region = Rect2(960, 1024, 320, 256)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="ShadowWraithFrames"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Familiar_0_0")}, {"duration": 1.0, "texture": SubResource("Familiar_0_1")}, {"duration": 1.0, "texture": SubResource("Familiar_0_2")}, {"duration": 1.0, "texture": SubResource("Familiar_0_3")}, {"duration": 1.0, "texture": SubResource("Familiar_0_4")}, {"duration": 1.0, "texture": SubResource("Familiar_0_5")}, {"duration": 1.0, "texture": SubResource("Familiar_0_6")}, {"duration": 1.0, "texture": SubResource("Familiar_0_7")}],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("Familiar_1_0")}, {"duration": 1.0, "texture": SubResource("Familiar_1_1")}, {"duration": 1.0, "texture": SubResource("Familiar_1_2")}, {"duration": 1.0, "texture": SubResource("Familiar_1_3")}, {"duration": 1.0, "texture": SubResource("Familiar_1_4")}, {"duration": 1.0, "texture": SubResource("Familiar_1_5")}, {"duration": 1.0, "texture": SubResource("Familiar_1_6")}, {"duration": 1.0, "texture": SubResource("Familiar_1_7")}],
+"loop": true,
+"name": &"move",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("Familiar_2_0")}, {"duration": 1.0, "texture": SubResource("Familiar_2_1")}, {"duration": 1.0, "texture": SubResource("Familiar_2_2")}, {"duration": 1.0, "texture": SubResource("Familiar_2_3")}, {"duration": 1.0, "texture": SubResource("Familiar_2_4")}, {"duration": 1.0, "texture": SubResource("Familiar_2_5")}, {"duration": 1.0, "texture": SubResource("Familiar_2_6")}, {"duration": 1.0, "texture": SubResource("Familiar_2_7")}, {"duration": 1.0, "texture": SubResource("Familiar_2_8")}, {"duration": 1.0, "texture": SubResource("Familiar_2_9")}, {"duration": 1.0, "texture": SubResource("Familiar_2_10")}, {"duration": 1.0, "texture": SubResource("Familiar_2_11")}],
+"loop": false,
+"name": &"attack",
+"speed": 21.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("Familiar_3_0")}, {"duration": 1.0, "texture": SubResource("Familiar_3_1")}, {"duration": 1.0, "texture": SubResource("Familiar_3_2")}, {"duration": 1.0, "texture": SubResource("Familiar_3_3")}, {"duration": 1.0, "texture": SubResource("Familiar_3_4")}, {"duration": 1.0, "texture": SubResource("Familiar_3_5")}],
+"loop": true,
+"name": &"dash",
+"speed": 24.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("Familiar_3_0")}, {"duration": 1.0, "texture": SubResource("Familiar_3_1")}, {"duration": 1.0, "texture": SubResource("Familiar_3_2")}, {"duration": 1.0, "texture": SubResource("Familiar_3_3")}, {"duration": 1.0, "texture": SubResource("Familiar_3_4")}, {"duration": 1.0, "texture": SubResource("Familiar_3_5")}],
+"loop": false,
+"name": &"phase",
+"speed": 16.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("Familiar_4_0")}, {"duration": 1.0, "texture": SubResource("Familiar_4_1")}, {"duration": 1.0, "texture": SubResource("Familiar_4_2")}, {"duration": 1.0, "texture": SubResource("Familiar_4_3")}],
+"loop": false,
+"name": &"react",
+"speed": 16.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="ShadowWraithShape"]
+radius = 16.0
+height = 54.0
 
 [node name="Shadow" type="CharacterBody2D" unique_id=955232049 groups=["shadow"]]
+z_index = 5
 collision_layer = 4
-collision_mask = 4
+collision_mask = 0
 motion_mode = 1
-script = ExtResource("1_6pqxc")
+script = ExtResource("5_script")
 
-[node name="Glow" type="Sprite2D" parent="." unique_id=1797013901]
-modulate = Color(0.48235294, 0.36078432, 1, 0)
-texture = SubResource("PlaceholderTexture2D_wp5od")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1471931525]
-modulate = Color(0.019607844, 0.015686275, 0.039215688, 1)
-texture = SubResource("PlaceholderTexture2D_k56px")
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1471931525]
+position = Vector2(0, -36)
+scale = Vector2(0.32, 0.32)
+sprite_frames = SubResource("ShadowWraithFrames")
+animation = &"idle"
+autoplay = "idle"
+texture_filter = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=389610483]
-shape = SubResource("RectangleShape2D_vkdpk")
+position = Vector2(0, -36)
+shape = SubResource("ShadowWraithShape")
