@@ -1,0 +1,729 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/signal_tower.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/chapters/signal_tower_rooftop.png" id="2"]
+[ext_resource type="PackedScene" path="res://player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://shadow.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/world_block.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/checkpoint.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/room_hint_zone.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/switch.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/door.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/exit_beacon.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tower_enemy.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/searchlight_hazard.tscn" id="13"]
+
+[ext_resource type="Texture2D" path="res://assets/chapters/signal_tower_sector_c.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/chapters/signal_tower_sector_d.png" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/market_awning.tscn" id="16"]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/shadow_grate.tscn" id="17"]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/cover_alcove.tscn" id="18"]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/signal_tower_dial.tscn" id="19"]
+[ext_resource type="Script" path="res://scripts/signal_tower_alignment.gd" id="20"]
+
+[ext_resource type="Script" path="res://scripts/signal_tower_echo.gd" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/signal_tower_echo_station.tscn" id="22"]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/mechanic.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mechanic_dialogue.tscn" id="24"]
+
+[node name="Level3" type="Node2D"]
+script = ExtResource("1")
+chapter_title = "LEVEL 03 // IRON CITADEL: SIGNAL TOWER"
+opening_objective = "Cross the rooftops and shut down the signal tower relay by relay."
+destination = "res://level_4.tscn"
+completion_message = "The signal is cut. The parcel is inside Facility Quarter."
+
+[node name="CityBackdrop" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Scenery" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(1800, -75)
+scale = Vector2(1.657459, 1.12)
+texture = ExtResource("2")
+modulate = Color(0.77, 0.84, 0.94, 1)
+
+
+[node name="SatelliteArray" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(5500, 17)
+scale = Vector2(1.74954, 1.15)
+texture = ExtResource("14")
+modulate = Color(0.77, 0.84, 0.94, 1)
+
+[node name="SignalControl" type="Sprite2D" parent="CityBackdrop"]
+position = Vector2(9200, -55)
+scale = Vector2(1.657459, 1.12)
+texture = ExtResource("15")
+modulate = Color(0.77, 0.84, 0.94, 1)
+
+[node name="WestDeck" parent="." instance=ExtResource("6")]
+position = Vector2(300, 330)
+size = Vector2(680, 220)
+show_piers = true
+
+[node name="ServicePlatform" parent="." instance=ExtResource("6")]
+position = Vector2(785, 230)
+size = Vector2(156, 84)
+core_color = Color(0.12, 0.21, 0.26, 1)
+
+[node name="EastDeck" parent="." instance=ExtResource("6")]
+position = Vector2(1780, 330)
+size = Vector2(1740, 220)
+show_piers = true
+
+[node name="WestBoundary" parent="." instance=ExtResource("6")]
+position = Vector2(-52, 0)
+size = Vector2(40, 660)
+
+[node name="EastBoundary" parent="." instance=ExtResource("6")]
+position = Vector2(11700, 0)
+size = Vector2(40, 660)
+
+[node name="LowCover" parent="." instance=ExtResource("6")]
+position = Vector2(1040, 200)
+size = Vector2(110, 40)
+
+[node name="Catwalk" parent="." instance=ExtResource("6")]
+position = Vector2(1265, 120)
+size = Vector2(330, 16)
+is_one_way = true
+
+[node name="ApproachGuard" parent="." instance=ExtResource("12")]
+position = Vector2(378, 220)
+room_index = 1
+patrol_left_x = 245
+patrol_right_x = 410
+walkable_min_x = 210
+walkable_max_x = 432
+patrol_speed = 66.0
+flashlight_range = 118.0
+pause_at_ends = 1.55
+attack_damage = 23
+
+[node name="EntrySign" parent="." instance=ExtResource("8")]
+position = Vector2(350, 123)
+heading = "CROSS THE ROOFTOPS"
+body_text = "[W] Jump across the gap. [Shift] Dash in the air."
+plaque_width = 410.0
+
+[node name="Checkpoint" parent="." instance=ExtResource("7")]
+position = Vector2(1560, 220)
+room_index = 2
+toast_message = "CHECKPOINT REACHED"
+
+[node name="TerminalSign" parent="." instance=ExtResource("8")]
+position = Vector2(1600, 47)
+heading = "SHADOW RELAY"
+body_text = "[TAB] Shadow, [W] rise, [D] pass the grate, [E] flip relay."
+plaque_width = 475.0
+
+[node name="RooftopSecurityGuard" parent="." instance=ExtResource("12")]
+position = Vector2(1310, 220)
+room_index = 1
+patrol_left_x = 1140
+patrol_right_x = 1430
+patrol_speed = 76.0
+flashlight_range = 170.0
+start_facing_right = true
+
+[node name="Searchlight" parent="." instance=ExtResource("13")]
+position = Vector2(1240, -88)
+beam_length = 306.0
+sweep_arc_deg = 38.0
+sweep_speed = 0.73
+
+[node name="RooftopRelay" parent="." instance=ExtResource("9")]
+position = Vector2(1900, 107)
+who_can_activate = 0
+auto_reset_duration = 0
+switch_label = "RELAY"
+
+[node name="RooftopGate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("10")]
+position = Vector2(2110, 100)
+size = Vector2(50, 240)
+switch_node = NodePath("../RooftopRelay")
+allow_direct_human_open = false
+open_duration = 0
+door_label = "TOWER GATE"
+
+
+[node name="RoofTransferPlatform" parent="." instance=ExtResource("6")]
+position = Vector2(2810, 231)
+size = Vector2(150, 74)
+
+[node name="ArrayWestDeck" parent="." instance=ExtResource("6")]
+position = Vector2(3565, 330)
+size = Vector2(1170, 220)
+
+[node name="ArrayServicePlatform" parent="." instance=ExtResource("6")]
+position = Vector2(4295, 229)
+size = Vector2(150, 76)
+
+[node name="ArrayEastDeck" parent="." instance=ExtResource("6")]
+position = Vector2(6200, 330)
+size = Vector2(3500, 220)
+
+[node name="ArrayCatwalk" parent="." instance=ExtResource("6")]
+position = Vector2(4700, 133)
+size = Vector2(370, 18)
+is_one_way = true
+core_color = Color(0.10, 0.20, 0.25, 1)
+
+[node name="ArrayCover" parent="." instance=ExtResource("6")]
+position = Vector2(4560, 200)
+size = Vector2(96, 40)
+
+[node name="SecurityCover" parent="." instance=ExtResource("6")]
+position = Vector2(6050, 200)
+size = Vector2(92, 40)
+
+[node name="SecurityStep" parent="." instance=ExtResource("6")]
+position = Vector2(6285, 196)
+size = Vector2(94, 48)
+
+[node name="SecurityCatwalk" parent="." instance=ExtResource("6")]
+position = Vector2(6460, 130)
+size = Vector2(215, 18)
+is_one_way = true
+core_color = Color(0.10, 0.20, 0.25, 1)
+
+[node name="ControlServicePlatform" parent="." instance=ExtResource("6")]
+position = Vector2(8095, 234)
+size = Vector2(150, 76)
+
+[node name="ControlDeck" parent="." instance=ExtResource("6")]
+position = Vector2(9975, 330)
+size = Vector2(3410, 220)
+
+[node name="ControlCover" parent="." instance=ExtResource("6")]
+position = Vector2(8520, 200)
+size = Vector2(94, 40)
+
+[node name="ControlCatwalk" parent="." instance=ExtResource("6")]
+position = Vector2(8800, 125)
+size = Vector2(280, 18)
+is_one_way = true
+core_color = Color(0.10, 0.20, 0.25, 1)
+
+[node name="FinalCatwalk" parent="." instance=ExtResource("6")]
+position = Vector2(10440, 127)
+size = Vector2(335, 18)
+is_one_way = true
+core_color = Color(0.10, 0.20, 0.25, 1)
+
+[node name="FinalCover" parent="." instance=ExtResource("6")]
+position = Vector2(10390, 198)
+size = Vector2(82, 44)
+
+[node name="TransferSign" parent="." instance=ExtResource("8")]
+position = Vector2(2460, 75)
+heading = "ROOFTOP TRANSFER"
+body_text = "[W] Jump, then [Shift] Dash to the service platform."
+plaque_width = 460.0
+
+[node name="TransferGuard" parent="." instance=ExtResource("12")]
+position = Vector2(3260, 220)
+room_index = 2
+patrol_left_x = 3080
+patrol_right_x = 3490
+patrol_speed = 76.0
+flashlight_range = 165.0
+
+[node name="SectorCCheckpoint" parent="." instance=ExtResource("7")]
+position = Vector2(3775, 220)
+checkpoint_id = 2
+room_index = 3
+toast_message = "CHECKPOINT // SATELLITE ARRAY"
+
+[node name="ArraySign" parent="." instance=ExtResource("8")]
+position = Vector2(3880, 75)
+heading = "SECTOR C // SATELLITE ARRAY"
+body_text = "Cut the searchlight, then align the three signal dishes."
+plaque_width = 460.0
+
+[node name="ArrayTechnician" parent="." instance=ExtResource("12")]
+position = Vector2(4810, 220)
+room_index = 3
+patrol_left_x = 4540
+patrol_right_x = 4920
+patrol_speed = 65.0
+flashlight_range = 115.0
+role = 1
+max_health = 50
+attack_damage = 18
+attack_reach = 49.0
+attack_cooldown = 1.28
+alert_speed = 151.0
+pause_at_ends = 1.5
+
+[node name="ArrayAwning" parent="." instance=ExtResource("16")]
+position = Vector2(5020, 220)
+awning_width = 165.0
+canopy_height = 106.0
+
+[node name="ArrayRelay" parent="." node_paths=PackedStringArray("required_switch", "dishes") instance=ExtResource("9")]
+position = Vector2(5410, 190)
+script = ExtResource("20")
+who_can_activate = 0
+required_switch = NodePath("../ArrayFuse")
+dishes = [NodePath("../StreetDish"), NodePath("../RoofDish"), NodePath("../VentDish")]
+auto_reset_duration = 0
+switch_label = "VERIFY SIGNAL"
+
+[node name="ArrayGate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("10")]
+position = Vector2(5500, 52)
+size = Vector2(50, 336)
+switch_node = NodePath("../ArrayRelay")
+allow_direct_human_open = false
+open_duration = 0
+door_label = "ARRAY GATE"
+
+[node name="ArraySearchlight" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("13")]
+position = Vector2(5180, -74)
+room_index = 3
+beam_length = 315.0
+sweep_arc_deg = 30.0
+sweep_speed = 0.82
+switch_node = NodePath("../ArrayFuse")
+
+
+[node name="ArrayUpperWalkway" parent="." instance=ExtResource("6")]
+position = Vector2(4960, 93)
+size = Vector2(420, 18)
+is_one_way = true
+core_color = Color(0.14, 0.28, 0.36, 1)
+
+[node name="ArrayVentFloor" parent="." instance=ExtResource("6")]
+position = Vector2(5268, 93)
+size = Vector2(196, 18)
+core_color = Color(0.14, 0.28, 0.36, 1)
+
+[node name="ArrayVentRoof" parent="." instance=ExtResource("6")]
+position = Vector2(5268, -33)
+size = Vector2(196, 16)
+
+[node name="ArrayVentBack" parent="." instance=ExtResource("6")]
+position = Vector2(5366, 28)
+size = Vector2(16, 126)
+
+[node name="ArrayVentGrate" parent="." instance=ExtResource("17")]
+position = Vector2(5180, 30)
+size = Vector2(18, 110)
+
+[node name="ArrayStairsSign" parent="." instance=ExtResource("8")]
+position = Vector2(4540, 49)
+heading = "SERVICE CATWALKS"
+body_text = "Jump up twice to the second floor. [S] + [W] drops through."
+plaque_width = 335.0
+
+[node name="GroundServiceNote" parent="." instance=ExtResource("8")]
+position = Vector2(5255, 129)
+heading = "GROUND FLOOR SERVICE NOTE"
+body_text = "STREET uses an even channel. ROOF is one channel higher."
+plaque_width = 408.0
+
+[node name="UpperServiceNote" parent="." instance=ExtResource("8")]
+position = Vector2(5020, -54)
+heading = "SECOND FLOOR SERVICE NOTE"
+body_text = "VENT always uses the lowest channel. Send shadow through the grate."
+plaque_width = 415.0
+
+[node name="StreetDish" parent="." instance=ExtResource("19")]
+position = Vector2(5210, 189)
+station_name = "STREET"
+initial_channel = 1
+target_channel = 2
+
+[node name="RoofDish" parent="." instance=ExtResource("19")]
+position = Vector2(4960, 52)
+station_name = "ROOF"
+initial_channel = 1
+target_channel = 3
+
+[node name="VentDish" parent="." instance=ExtResource("19")]
+position = Vector2(5295, 52)
+station_name = "VENT"
+initial_channel = 2
+target_channel = 1
+
+[node name="SecurityCheckpoint" parent="." instance=ExtResource("7")]
+position = Vector2(5610, 220)
+checkpoint_id = 3
+room_index = 4
+toast_message = "CHECKPOINT // SECURITY CROSSING"
+
+[node name="CrossingTechnician" parent="." instance=ExtResource("12")]
+position = Vector2(5810, 220)
+role = 1
+room_index = 4
+patrol_left_x = 5750
+patrol_right_x = 5915
+walkable_min_x = 5725
+walkable_max_x = 5935
+patrol_speed = 61.0
+alert_speed = 145.0
+flashlight_range = 90.0
+pause_at_ends = 1.45
+max_health = 50
+attack_damage = 18
+attack_reach = 49.0
+attack_cooldown = 1.28
+
+[node name="SecuritySign" parent="." instance=ExtResource("8")]
+position = Vector2(5840, 75)
+heading = "SECURITY CROSSING"
+body_text = "Shadow [E] opens gate for 7.5 s. [TAB] back, then dash."
+plaque_width = 460.0
+
+[node name="SecurityTimer" parent="." instance=ExtResource("9")]
+position = Vector2(6130, 190)
+who_can_activate = 0
+auto_reset_duration = 7.5
+switch_label = "7.5 s GATE"
+
+[node name="SecurityGuard" parent="." instance=ExtResource("12")]
+position = Vector2(6515, 220)
+room_index = 4
+patrol_left_x = 6320
+patrol_right_x = 6600
+patrol_speed = 72.0
+flashlight_range = 165.0
+
+[node name="SecurityGate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("10")]
+position = Vector2(6850, 52)
+size = Vector2(50, 336)
+switch_node = NodePath("../SecurityTimer")
+allow_direct_human_open = false
+open_duration = 7.5
+door_label = "SECURITY GATE"
+
+[node name="SecurityLight" parent="." instance=ExtResource("13")]
+position = Vector2(7185, -74)
+room_index = 4
+beam_length = 315.0
+sweep_arc_deg = 30.0
+sweep_speed = 0.82
+
+[node name="ExitSectorC" parent="." instance=ExtResource("8")]
+position = Vector2(7230, 75)
+heading = "SECTOR D AHEAD"
+body_text = "The tower controls are beyond the last service gap."
+plaque_width = 460.0
+
+[node name="SectorDCheckpoint" parent="." instance=ExtResource("7")]
+position = Vector2(7570, 220)
+checkpoint_id = 4
+room_index = 5
+toast_message = "CHECKPOINT // SIGNAL CONTROL"
+
+[node name="SectorDEntryTechnician" parent="." instance=ExtResource("12")]
+position = Vector2(7745, 220)
+role = 1
+room_index = 5
+patrol_left_x = 7715
+patrol_right_x = 7790
+walkable_min_x = 7700
+walkable_max_x = 7805
+patrol_speed = 56.0
+alert_speed = 141.0
+flashlight_range = 84.0
+pause_at_ends = 1.5
+max_health = 50
+attack_damage = 18
+attack_reach = 49.0
+attack_cooldown = 1.28
+
+[node name="ControlSign" parent="." instance=ExtResource("8")]
+position = Vector2(7735, 75)
+heading = "SECTOR D // SIGNAL CONTROL"
+body_text = "Cross the gap. Send your shadow to the control breaker."
+plaque_width = 460.0
+
+[node name="ControlAwning" parent="." instance=ExtResource("16")]
+position = Vector2(8415, 220)
+awning_width = 165.0
+canopy_height = 106.0
+
+[node name="ControlTechnician" parent="." instance=ExtResource("12")]
+position = Vector2(8790, 220)
+room_index = 5
+patrol_left_x = 8570
+patrol_right_x = 8880
+patrol_speed = 66.0
+flashlight_range = 115.0
+role = 1
+max_health = 50
+attack_damage = 18
+attack_reach = 49.0
+attack_cooldown = 1.28
+alert_speed = 151.0
+pause_at_ends = 1.5
+
+[node name="ControlBreaker" parent="." instance=ExtResource("9")]
+position = Vector2(9040, 190)
+who_can_activate = 0
+auto_reset_duration = 0
+switch_label = "CONTROL BREAKER"
+
+[node name="ControlGate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("10")]
+position = Vector2(9340, 52)
+size = Vector2(50, 336)
+switch_node = NodePath("../ControlBreaker")
+allow_direct_human_open = false
+open_duration = 0
+door_label = "CONTROL WING"
+
+[node name="ControlLight" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("13")]
+position = Vector2(8750, -74)
+room_index = 5
+beam_length = 315.0
+sweep_arc_deg = 30.0
+sweep_speed = 0.82
+switch_node = NodePath("../ControlBreaker")
+
+[node name="EchoSign" parent="." instance=ExtResource("8")]
+position = Vector2(9625, 32)
+heading = "SIGNAL ECHO LOCK"
+body_text = "Play the signal. Echo its pulses with your shadow."
+plaque_width = 374.0
+
+[node name="EchoCover" parent="." instance=ExtResource("18")]
+position = Vector2(9723, 171)
+size = Vector2(154, 98)
+label_text = ""
+
+[node name="SignalEcho" type="Node2D" parent="."]
+position = Vector2(9625, 33)
+z_index = 4
+script = ExtResource("21")
+
+[node name="PulseAudio" type="AudioStreamPlayer" parent="SignalEcho"]
+volume_db = -6.0
+bus = &"SFX"
+
+[node name="Readout" type="Label" parent="SignalEcho"]
+offset_left = -173.0
+offset_top = 35.0
+offset_right = 173.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.87, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.035, 0.065, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Replay" parent="SignalEcho" instance=ExtResource("22")]
+position = Vector2(-176, 155)
+station = 0
+
+[node name="LowReceiver" parent="SignalEcho" instance=ExtResource("22")]
+position = Vector2(-5, 153)
+station = 1
+
+[node name="HighReceiver" parent="SignalEcho" instance=ExtResource("22")]
+position = Vector2(195, 68)
+station = 2
+
+[node name="HighReceiverLedge" parent="." instance=ExtResource("6")]
+position = Vector2(9820, 145)
+size = Vector2(106, 14)
+is_one_way = true
+core_color = Color(0.11, 0.23, 0.29, 1)
+
+[node name="EchoGate" parent="." instance=ExtResource("10")]
+position = Vector2(9990, 52)
+size = Vector2(48, 336)
+allow_direct_human_open = false
+door_label = "ECHO LOCK"
+
+[node name="EchoExitTechnician" parent="." instance=ExtResource("12")]
+position = Vector2(10145, 220)
+role = 1
+room_index = 5
+patrol_left_x = 10125
+patrol_right_x = 10255
+walkable_min_x = 10102
+walkable_max_x = 10277
+patrol_speed = 58.0
+alert_speed = 145.0
+flashlight_range = 92.0
+pause_at_ends = 1.55
+max_health = 50
+attack_damage = 18
+attack_reach = 49.0
+attack_cooldown = 1.28
+
+[node name="FinalSign" parent="." instance=ExtResource("8")]
+visible = false
+position = Vector2(10305, 34)
+heading = "FINAL RELAY"
+body_text = "Shadow: flip Cipher A, then enter the marked hatch."
+plaque_width = 350.0
+
+[node name="FinalGuard" parent="." instance=ExtResource("12")]
+position = Vector2(10530, 220)
+room_index = 5
+patrol_left_x = 10472
+patrol_right_x = 10582
+walkable_min_x = 10464
+walkable_max_x = 10608
+patrol_speed = 80.0
+flashlight_range = 165.0
+
+[node name="RelayAwning" parent="." instance=ExtResource("16")]
+position = Vector2(10695, 220)
+awning_width = 146.0
+canopy_height = 106.0
+
+[node name="Terminal" parent="." node_paths=PackedStringArray("required_switch") instance=ExtResource("9")]
+position = Vector2(11142, 104)
+who_can_activate = 0
+required_switch = NodePath("../FinalCipherB")
+auto_reset_duration = 0
+switch_label = "FINAL RELAY"
+
+[node name="Gate" parent="." node_paths=PackedStringArray("switch_node") instance=ExtResource("10")]
+position = Vector2(11305, 52)
+size = Vector2(50, 336)
+switch_node = NodePath("../Terminal")
+allow_direct_human_open = false
+open_duration = 0
+door_label = "SIGNAL TOWER EXIT"
+
+
+[node name="RoofVentGrate" parent="." instance=ExtResource("17")]
+position = Vector2(1810, 99)
+size = Vector2(18, 106)
+
+[node name="RoofVentFloor" parent="." instance=ExtResource("6")]
+position = Vector2(1900, 147)
+size = Vector2(180, 14)
+
+[node name="RoofVentCeiling" parent="." instance=ExtResource("6")]
+position = Vector2(1900, 43)
+size = Vector2(180, 14)
+
+[node name="RoofVentEnd" parent="." instance=ExtResource("6")]
+position = Vector2(1990, 96)
+size = Vector2(16, 110)
+
+[node name="ArrayFuse" parent="." instance=ExtResource("9")]
+position = Vector2(5020, 190)
+who_can_activate = 0
+switch_label = "ARRAY FUSE"
+
+[node name="SecurityShelter" parent="." instance=ExtResource("16")]
+position = Vector2(6100, 220)
+awning_width = 128.0
+canopy_height = 112.0
+
+[node name="ControlShelter" parent="." instance=ExtResource("16")]
+position = Vector2(8990, 220)
+awning_width = 130.0
+canopy_height = 112.0
+
+[node name="CipherSign" parent="." instance=ExtResource("8")]
+visible = false
+position = Vector2(11017, -23)
+heading = "FINAL RELAY ACCESS"
+body_text = "Enter the shadow hatch. Flip Cipher B, then the relay."
+plaque_width = 390.0
+
+[node name="CipherCover" parent="." instance=ExtResource("18")]
+position = Vector2(10692, 171)
+size = Vector2(140, 98)
+label_text = ""
+
+[node name="FinalCipherA" parent="." instance=ExtResource("9")]
+position = Vector2(10798, 181)
+who_can_activate = 0
+switch_label = "CIPHER A"
+
+[node name="FinalCipherB" parent="." node_paths=PackedStringArray("required_switch") instance=ExtResource("9")]
+position = Vector2(11005, 104)
+who_can_activate = 0
+required_switch = NodePath("../FinalCipherA")
+switch_label = "CIPHER B"
+
+[node name="CipherGrate" parent="." instance=ExtResource("17")]
+position = Vector2(10865, 96)
+size = Vector2(18, 103)
+
+[node name="CipherHatch" parent="." instance=ExtResource("17")]
+position = Vector2(10911, 147)
+size = Vector2(92, 14)
+bar_spacing = 13.0
+
+[node name="CipherHatchLeftMarker" type="Polygon2D" parent="CipherHatch"]
+position = Vector2(-44, -1)
+z_index = 2
+color = Color(1, 0.73, 0.36, 1)
+polygon = PackedVector2Array(-3, -6, 3, -6, 3, 7, -3, 7)
+
+[node name="CipherHatchRightMarker" type="Polygon2D" parent="CipherHatch"]
+position = Vector2(44, -1)
+z_index = 2
+color = Color(1, 0.73, 0.36, 1)
+polygon = PackedVector2Array(-3, -6, 3, -6, 3, 7, -3, 7)
+
+[node name="CipherHatchPrompt" type="Label" parent="CipherHatch"]
+z_index = 2
+offset_left = -94.0
+offset_top = 10.0
+offset_right = 94.0
+offset_bottom = 31.0
+theme_override_colors/font_color = Color(1, 0.82, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "SHADOW HATCH  [W] RISE"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="CipherVentFloor" parent="." instance=ExtResource("6")]
+position = Vector2(11084, 147)
+size = Vector2(254, 14)
+
+[node name="CipherVentCeiling" parent="." instance=ExtResource("6")]
+position = Vector2(11038, 44)
+size = Vector2(346, 14)
+
+[node name="CipherVentEnd" parent="." instance=ExtResource("6")]
+position = Vector2(11211, 96)
+size = Vector2(16, 110)
+
+[node name="DeliveryBeacon" parent="." instance=ExtResource("11")]
+visible = false
+position = Vector2(11550, 220)
+
+[node name="MechanicDialogue" parent="." instance=ExtResource("24")]
+
+[node name="ArrayMechanic" parent="." node_paths=PackedStringArray("dialogue") instance=ExtResource("23")]
+position = Vector2(4778, 84)
+dialogue = NodePath("../MechanicDialogue")
+hint = "Read the notes on both floors. Compare the even STREET channel with the one just above it for ROOF. The VENT note tells you where to start."
+solution = "Use your shadow to cut the ARRAY FUSE. Tune STREET to 2, ROOF to 3, and VENT to 1. Then press E as the shadow at VERIFY SIGNAL."
+
+[node name="EchoMechanic" parent="." node_paths=PackedStringArray("dialogue") instance=ExtResource("23")]
+position = Vector2(9224, 220)
+dialogue = NodePath("../MechanicDialogue")
+hint = "Press E at REPLAY and watch the order the receivers light up. Have your shadow copy that order. The lock remembers correct pulses while you recharge."
+solution = "After REPLAY finishes, use your shadow and press E at LOW, HIGH, HIGH, then LOW. Press twice at HIGH. You can return to your body between pulses."
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(120, 220)
+
+[node name="shadow" parent="." instance=ExtResource("4")]
+position = Vector2(78, 188)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 180)
+
+[node name="GameHUD" type="CanvasLayer" parent="."]
+layer = 20
+script = ExtResource("5")
